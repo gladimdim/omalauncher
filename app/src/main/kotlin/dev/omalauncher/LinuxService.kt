@@ -7,6 +7,7 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.content.res.Resources
 import android.os.IBinder
 import dev.omalauncher.linux.LinuxState
 import kotlinx.coroutines.CoroutineScope
@@ -18,16 +19,13 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-/**
- * Keeps the process (and with it proot and the Wayland server) in the
- * foreground while Linux is installed or installing; never without Linux.
- * The notification shows the install's progress.
- */
 class LinuxService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var watch: Job? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun getResources(): Resources = application?.resources ?: super.getResources()
 
     override fun onStartCommand(
         intent: Intent?,
@@ -35,11 +33,10 @@ class LinuxService : Service() {
         startId: Int,
     ): Int {
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CHANNEL, "Linux session", NotificationManager.IMPORTANCE_LOW))
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.linux_notification_channel), NotificationManager.IMPORTANCE_LOW))
         val state = (application as App).runtime.bootstrap.state
         startForeground(1, notification(state.value), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         pending = (pending - 1).coerceAtLeast(0)
-        // Stopped before it got here (see [set]): now it may go, unless a later start still has to come here too.
         if (!wanted) {
             if (pending == 0) stopSelf()
             return START_NOT_STICKY
@@ -50,8 +47,7 @@ class LinuxService : Service() {
                     state.map(::text).distinctUntilChanged().collect { nm.notify(1, build(it)) }
                 }
         }
-        // Not restarted after the process dies: Linux only comes back with the launcher (Runtime.start),
-        // and Android 12+ may refuse startForeground() in a restart from the background.
+        // Android 12+ may refuse startForeground() in a restart from the background.
         return START_NOT_STICKY
     }
 
@@ -64,10 +60,12 @@ class LinuxService : Service() {
 
     private fun text(state: LinuxState): String =
         when (state) {
-            is LinuxState.Installing -> "Installing Linux" + (state.progress?.let { " · ${(it * 100).toInt()}%" } ?: "") + " · ${state.stage.label}"
-            is LinuxState.Failed -> "Linux setup stopped · open settings › linux to retry"
-            LinuxState.Removing -> "Removing Linux"
-            else -> "Linux session running"
+            is LinuxState.Installing ->
+                state.progress?.let { getString(R.string.linux_notification_installing_percent, (it * 100).toInt(), getString(state.stage.label)) }
+                    ?: getString(R.string.linux_notification_installing, getString(state.stage.label))
+            is LinuxState.Failed -> getString(R.string.linux_notification_failed)
+            LinuxState.Removing -> getString(R.string.linux_notification_removing)
+            else -> getString(R.string.linux_notification_running)
         }
 
     private fun build(text: String): Notification =
@@ -85,14 +83,9 @@ class LinuxService : Service() {
         // Main thread only, like onStartCommand.
         private var wanted = false
 
-        /** startForegroundService() calls whose onStartCommand hasn't run yet. */
         private var pending = 0
 
-        /**
-         * Starts or stops the service. Android kills the app when a service started with startForegroundService()
-         * is stopped before it calls startForeground(), as a setup that fails at once did on slow phones; a stop
-         * that early is left to onStartCommand.
-         */
+        /** Android kills the app when a service started with startForegroundService() is stopped before it calls startForeground(). */
         fun set(
             context: Context,
             on: Boolean,

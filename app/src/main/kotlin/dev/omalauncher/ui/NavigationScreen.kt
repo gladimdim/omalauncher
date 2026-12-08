@@ -23,7 +23,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import dev.omalauncher.R
+import dev.omalauncher.ui.settings.StyleOption
 import dev.omalauncher.nav.BackSensitivity
 import dev.omalauncher.nav.GestureLayout
 import dev.omalauncher.nav.GestureNav
@@ -41,9 +44,9 @@ fun NavigationScreen(
     val settings by nav.settings.collectAsState()
     val running by nav.running.collectAsState()
     val system = systemNavigation()
-    OverlayPanel("navigation", onDismiss) {
+    OverlayPanel(stringResource(R.string.settings_navigation), onDismiss) {
         Column(Modifier.verticalScroll(rememberScrollState())) {
-            StyleOption("mode", listOf("buttons", "gestures"), if (settings.gestures) 1 else 0) { i ->
+            StyleOption(R.string.navigation_mode, listOf("buttons", "gestures"), if (settings.gestures) 1 else 0) { i ->
                 nav.update { it.copy(gestures = i == 1) }
                 // Android only lets the user turn an accessibility service on, in its settings.
                 if (i == 1 && !running) nav.openAccessibilitySettings()
@@ -59,20 +62,20 @@ fun NavigationScreen(
             }
             if (settings.gestures) {
                 SectionLabel("gestures")
-                StyleOption("layout", GestureLayout.entries.map { it.label }, settings.layout.ordinal) { i ->
+                StyleOption(R.string.navigation_layout, GestureLayout.entries.map { it.label }, settings.layout.ordinal) { i ->
                     nav.update { it.copy(layout = GestureLayout.entries[i]) }
                 }
-                StyleOption("animation", listOf("on", "off"), if (settings.animation) 0 else 1) { i ->
+                StyleOption(R.string.navigation_animation, listOf("on", "off"), if (settings.animation) 0 else 1) { i ->
                     nav.update { it.copy(animation = i == 0) }
                 }
-                StyleOption("recents", listOf("omalauncher", "phone's"), if (settings.ownRecents) 0 else 1) { i ->
+                StyleOption(R.string.navigation_recents, listOf("omalauncher", "phone's"), if (settings.ownRecents) 0 else 1) { i ->
                     nav.update { it.copy(ownRecents = i == 0) }
                 }
                 if (settings.layout == GestureLayout.SidesAndBottom) {
-                    StyleOption("back sensitivity", BackSensitivity.entries.map { it.label }, settings.sensitivity.ordinal) { i ->
+                    StyleOption(R.string.navigation_back_sensitivity, BackSensitivity.entries.map { it.label }, settings.sensitivity.ordinal) { i ->
                         nav.update { it.copy(sensitivity = BackSensitivity.entries[i]) }
                     }
-                    StyleOption("linux windows", listOf("back", "app"), if (settings.linuxKeepsSides) 1 else 0) { i ->
+                    StyleOption(R.string.navigation_linux_windows, listOf("back", "app"), if (settings.linuxKeepsSides) 1 else 0) { i ->
                         nav.update { it.copy(linuxKeepsSides = i == 1) }
                     }
                 }

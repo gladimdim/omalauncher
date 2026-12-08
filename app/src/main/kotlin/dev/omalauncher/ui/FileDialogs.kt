@@ -1,5 +1,6 @@
 package dev.omalauncher.ui
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -10,12 +11,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,11 +41,15 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import dev.omalauncher.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -51,22 +57,24 @@ import java.io.File
 @Composable
 internal fun DialogFrame(
     onDismiss: () -> Unit,
-    /** Where keys start, rather than on the first thing in it. */
     start: FocusRequester? = null,
     content: @Composable () -> Unit,
 ) {
     Dialog(onDismissRequest = onDismiss) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .frame(2.dp, Palette.accent, Palette.surface, radius = 24.dp)
-                // Keys start in it, and Esc dismisses it as Back does: its own window doesn't pass Esc to the activity's.
-                .onKeyEvent { e ->
-                    (e.key == Key.Escape).also { if (it && e.type == KeyEventType.KeyUp) onDismiss() }
-                }.holdsKeys(start)
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) { content() }
+        // A dialog is a window of its own, and without supportsRtl Android lays every window out left to right.
+        LauncherDirection {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .frame(2.dp, Palette.accent, Palette.surface, radius = 24.dp)
+                    // A dialog's own window doesn't pass Esc to the activity's.
+                    .onKeyEvent { e ->
+                        (e.key == Key.Escape).also { if (it && e.type == KeyEventType.KeyUp) onDismiss() }
+                    }.holdsKeys(start)
+                    .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) { content() }
+        }
     }
 }
 
@@ -79,7 +87,6 @@ internal fun TextDialog(
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
 ) {
-    // The cursor at the end, to type on after the folder given.
     var field by remember { mutableStateOf(TextFieldValue(initial, TextRange(initial.length))) }
     val text = field.text
     val focus = remember { FocusRequester() }
@@ -104,7 +111,7 @@ internal fun TextDialog(
                     .padding(horizontal = 14.dp, vertical = 12.dp),
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            BracketAction("cancel", Palette.muted, onClick = onDismiss)
+            BracketAction(stringResource(R.string.files_cancel), Palette.muted, onClick = onDismiss)
             BracketAction(confirm, Palette.accent) { if (text.isNotBlank()) onConfirm(text.trim()) }
         }
     }
@@ -116,7 +123,6 @@ internal fun ConfirmDialog(
     message: String,
     confirm: String,
     onDismiss: () -> Unit,
-    /** Red by default: most confirmations are for something that can't be undone. */
     confirmColor: Color = Palette.red,
     onConfirm: () -> Unit,
 ) {
@@ -124,7 +130,7 @@ internal fun ConfirmDialog(
         BasicText(title, style = Mono.copy(fontSize = TextSize.Title))
         BasicText(message, style = Mono.copy(color = Palette.muted))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            BracketAction("cancel", Palette.muted, onClick = onDismiss)
+            BracketAction(stringResource(R.string.files_cancel), Palette.muted, onClick = onDismiss)
             BracketAction(confirm, confirmColor, onClick = onConfirm)
         }
     }
@@ -139,7 +145,16 @@ internal fun ImageViewer(
     val bitmap by produceState<ImageBitmap?>(null, file) {
         value = withContext(Dispatchers.IO) { runCatching { decodeForScreen(file, context)?.asImageBitmap() }.getOrNull() }
     }
-    // Keys close it as a tap does: Enter, or Back.
+    ImageViewer(bitmap, file.name, onClose)
+}
+
+@Composable
+internal fun ImageViewer(
+    bitmap: ImageBitmap?,
+    title: String?,
+    onClose: () -> Unit,
+) {
+    HideStatusBar()
     Box(
         Modifier
             .fillMaxSize()
@@ -149,11 +164,23 @@ internal fun ImageViewer(
             .keyActivated(onClose, null),
         contentAlignment = Alignment.Center,
     ) {
-        bitmap?.let { Image(it, file.name, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
-        BasicText(
-            file.name,
-            Modifier.align(Alignment.TopStart).systemBarsPadding().padding(16.dp),
-            style = Mono.copy(color = Color.White),
-        )
+        bitmap?.let { Image(it, title, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
+        title?.let {
+            BasicText(
+                it,
+                Modifier.align(Alignment.TopStart).safeDrawingPadding().padding(16.dp),
+                style = Mono.copy(color = Color.White),
+            )
+        }
+    }
+}
+
+@Composable
+private fun HideStatusBar() {
+    val activity = LocalActivity.current ?: return
+    DisposableEffect(activity) {
+        val shown = ViewCompat.getRootWindowInsets(activity.window.decorView)?.isVisible(WindowInsetsCompat.Type.statusBars()) != false
+        showStatusBar(activity, false)
+        onDispose { if (shown) showStatusBar(activity, true) }
     }
 }

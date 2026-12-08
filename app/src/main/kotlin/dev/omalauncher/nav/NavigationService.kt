@@ -1,13 +1,16 @@
 package dev.omalauncher.nav
 
+import android.Manifest
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
+import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.app.KeyguardManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -369,10 +372,15 @@ class NavigationService : AccessibilityService() {
     }
 
     /** Swiped away: out of recents, and its process stopped where Android allows (not while it's on screen). */
+    @SuppressLint("MissingPermission")
     private fun dismissRecent(entry: RecentEntry) {
         recents.remove(entry.key)
         when (val key = entry.key) {
-            is RecentKey.App -> runCatching { getSystemService(ActivityManager::class.java).killBackgroundProcesses(key.pkg) }
+            is RecentKey.App -> {
+                if (checkSelfPermission(Manifest.permission.KILL_BACKGROUND_PROCESSES) == PackageManager.PERMISSION_GRANTED) {
+                    runCatching { getSystemService(ActivityManager::class.java).killBackgroundProcesses(key.pkg) }
+                }
+            }
             // A Linux window closes with its task, as when its card is swiped away in the phone's recents.
             is RecentKey.Task -> ownTask(key.id)?.let { runCatching { it.finishAndRemoveTask() } }
         }

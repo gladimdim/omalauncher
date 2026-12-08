@@ -1,18 +1,17 @@
 package dev.omalauncher.theme
 
+import androidx.annotation.WorkerThread
+import dev.omalauncher.storage.LauncherData
 import android.system.Os
 import dev.omalauncher.linux.Proot
 import dev.omalauncher.linux.TerminalFont
 import dev.omalauncher.linux.run
 import dev.omalauncher.upgrade.Managed
 import dev.omalauncher.upgrade.Policy
+import dev.omalauncher.upgrade.writeAtomically
 import java.io.File
 
-/**
- * What omarchy-theme-set would write inside the guest: the current theme's
- * rendered templates, plus configs for Omarchy's terminal apps that pick
- * them up. The configs are defaults the user may edit (see [Policy.Seeded]).
- */
+/** What omarchy-theme-set would write inside the guest, plus configs for Omarchy's terminal apps. */
 class GuestThemeConfig(
     private val proot: Proot,
     private val omarchyDir: File,
@@ -21,13 +20,12 @@ class GuestThemeConfig(
     private val templatesDir = File(omarchyDir, "default/themed")
     private val currentDir = File(home, ".local/state/omarchy/current")
 
-    /**
-     * Renders [theme] into current/theme, which foot, btop and the rest
-     * include. A file the theme ships wins over the template's.
-     */
+    /** foot, btop and the rest include current/theme. A file the theme ships wins over the template's. */
     fun render(theme: OmarchyTheme) {
         val themeDir = File(currentDir, "theme")
-        themeDir.deleteRecursively()
+        // In the guest's home, where Omarchy's own scripts make current/theme a link to a theme: emptied through
+        // the link, that theme would be lost.
+        LauncherData.deleteTree(themeDir)
         themeDir.mkdirs()
         theme.guestFiles().forEach { (name, file) -> file.copyTo(File(themeDir, name)) }
         File(currentDir, "theme.name").writeText(theme.name + "\n")
@@ -37,6 +35,17 @@ class GuestThemeConfig(
             if (!out.exists()) out.writeText(Templates.render(tpl.readText(), colors))
         }
         symlink("${Proot.GUEST_HOME}/.local/state/omarchy/current/theme/btop.theme", File(home, ".config/btop/themes/current.theme"))
+        // Like omarchy-theme-set-claude and -pi; both agents reload the file, so running sessions recolor too.
+        // Claude Code's is there to pick in /theme once it has been run.
+        if (File(home, ".claude").isDirectory) copyTheme(File(themeDir, "claude.json"), ".claude/themes/omarchy.json")
+        copyTheme(File(themeDir, "pi.json"), ".pi/agent/themes/omarchy-system.json")
+    }
+
+    private fun copyTheme(
+        src: File,
+        to: String,
+    ) {
+        if (src.isFile) writeAtomically(File(home, to), src.readBytes())
     }
 
     /** Mirrors Omarchy's ~/.local/state/omarchy/current/background symlink. */
@@ -53,7 +62,6 @@ class GuestThemeConfig(
         runCatching { Os.symlink(target, link.path) }
     }
 
-    /** Configs for Omarchy's terminal apps and GTK, the latter in [theme]'s colors. */
     fun managed(theme: OmarchyTheme?): List<Managed> {
         val files = ArrayList<Managed>()
         fun seed(
@@ -74,8 +82,7 @@ class GuestThemeConfig(
         // Omarchy's bash setup (aliases, starship, zoxide, fzf) reads everything from $OMARCHY_PATH.
         seed(".bashrc") { BASHRC }
         File(omarchyDir, "etc/fastfetch/config.jsonc").takeIf { it.isFile }?.let { src ->
-            // In portrait the side-by-side logo leaves ~20 columns for the info; stack it on top.
-            seed(".config/fastfetch/config.jsonc") { src.readText().replaceFirst("\"type\": \"file\",", "\"type\": \"file\",\n    \"position\": \"top\",") }
+            seed(".config/fastfetch/config.jsonc") { guestFastfetch(src.readText()) }
         }
         // btop rewrites its config on exit; from then on it's the user's.
         copy("config/btop/btop.conf", ".config/btop/btop.conf")
@@ -84,6 +91,11 @@ class GuestThemeConfig(
         copy("config/starship.toml", ".config/starship.toml")
         copy("config/lazygit/config.yml", ".config/lazygit/config.yml")
         copy("config/tmux/tmux.conf", ".config/tmux/tmux.conf")
+        // Pi in the theme render() copies, as Omarchy's install runs omarchy-theme-set-pi --activate, and OpenCode
+        // in its system theme, which takes the terminal's colors; OpenCode 2 reads it from tui.json, not opencode.json.
+        seed(".pi/agent/settings.json") { "{\n  \"theme\": \"omarchy-system\"\n}\n" }
+        seed(".config/opencode/opencode.json") { OPENCODE_JSON }
+        seed(".config/opencode/tui.json") { "{\n  \"theme\": \"system\"\n}\n" }
         if (theme != null) {
             val dark = !theme.isLight
             val accent = theme.colors["accent"] ?: theme.colors["blue"]
@@ -99,7 +111,8 @@ class GuestThemeConfig(
         return files
     }
 
-    /** Live-recolors running foot terminals with OSC sequences, like omarchy-theme-set-foot. Blocking. */
+    /** Live-recolors running foot terminals with OSC sequences, like omarchy-theme-set-foot. */
+    @WorkerThread
     fun recolorTerminals(theme: OmarchyTheme) {
         val c = footColors(theme.colors)
         val osc =
@@ -125,20 +138,14 @@ class GuestThemeConfig(
     }
 
     private companion object {
-        /**
-         * Themes pick a selection a shade off the background, made for a mouse on a big screen;
-         * on a phone it's barely visible. foot selects in the accent instead, as inverted text.
-         */
+        /** Omarchy themes pick a selection a shade off the background, which is barely visible on a phone. */
         fun footColors(c: Map<String, String>): Map<String, String> {
             val accent = c["accent"] ?: c["blue"] ?: return c
             val background = c["background"] ?: return c
             return c + mapOf("selection_background" to accent, "selection_foreground" to background)
         }
 
-        /**
-         * Omarchy's foot.ini, sized for a phone: the font comes from [TerminalFont], which
-         * follows the screen and Android's font size. Nerd glyphs come via fontconfig fallback.
-         */
+        /** Omarchy's foot.ini. Nerd glyphs come via fontconfig fallback. */
         val FOOT_INI =
             """
             [main]
@@ -186,6 +193,16 @@ class GuestThemeConfig(
             exec /usr/bin/btop -c "${'$'}narrow"
             """.trimIndent() + "\n"
 
+        /** OpenCode's updates come through mise with the other agents, as on Omarchy. */
+        val OPENCODE_JSON =
+            """
+            {
+              "${'$'}schema": "https://opencode.ai/config.json",
+              "theme": "system",
+              "autoupdate": false
+            }
+            """.trimIndent() + "\n"
+
         val BASHRC =
             """
             export OMARCHY_PATH=/root/.local/share/omarchy
@@ -195,3 +212,40 @@ class GuestThemeConfig(
             """.trimIndent() + "\n"
     }
 }
+
+/** Omarchy 4.5's OS Age line, which words its count with omarchy-i18n. */
+private const val OS_AGE_I18N = "omarchy-i18n --count \\\"\$days\\\" about.days \\\"\$days\\\""
+
+/** Omarchy 4.5's Uptime line: a command reading /proc/uptime, which Android denies apps, worded with omarchy-i18n. */
+private val UPTIME_COMMAND = Regex(""""type": "command",(\s*"key": "[^"]*Uptime",\s*"keyColor": "[^"]*"),\s*"text": "[^\n]*omarchy-i18n[^\n]*""")
+
+/** The Software box's first line, which says "Omarchy" and its version: only when omarchy-version is there. */
+private val OS_COMMAND = Regex(""""type": "command",(\s*"key": "[^"]*OS",\s*"keyColor": "[^"]*"),\s*"text": "[^\n]*omarchy-version\)[^\n]*""")
+
+/** The lines for Omarchy's branch, its channel, its last update and the CPU's second line (4.6): commands the guest doesn't have. */
+private val OMARCHY_LINES =
+    Regex("""\{\s*"type": "command",(\s*"\w+": "[^\n]*",)*\s*"text": "[^\n]*omarchy-(version-(branch|channel|pkgs)|branding-about-cpu details)[^\n]*\s*\},?\s*""")
+
+private val CPU_COMMAND = Regex(""""type": "command",(\s*"key": "[^"]*",\s*"keyColor": "[^"]*"),\s*"text": "omarchy-branding-about-cpu name"""")
+
+/** /var/log's birth time, which proot reports as 0: OS Age said 20785 days. */
+private const val INSTALLED_BIRTH = "\$(stat -c %W /var/log)"
+
+/** The time of pacman's first log line instead, which setup writes: `[2026-11-28T13:00:47+0100] [PACMAN] ...`. */
+private const val INSTALLED_PACMAN = "\$(date -d \\\"\$(head -n1 /var/log/pacman.log | cut -c2-25)\\\" +%s)"
+
+/**
+ * Omarchy's fastfetch config for the guest. In portrait the side-by-side logo
+ * leaves ~20 columns for the info. omarchy-i18n isn't in the guest, nor are
+ * Omarchy's other commands, where they printed "command not found".
+ */
+internal fun guestFastfetch(config: String): String =
+    config
+        .replaceFirst("\"type\": \"file\",", "\"type\": \"file\",\n    \"position\": \"top\",")
+        .replace(OS_AGE_I18N, "echo \\\"\$days days\\\"")
+        .replace(UPTIME_COMMAND, "\"type\": \"uptime\",$1")
+        .replace(OS_COMMAND, "\"type\": \"os\",$1")
+        .replace(OMARCHY_LINES, "")
+        .replace(CPU_COMMAND, "\"type\": \"cpu\",$1")
+        .replace("\$(omarchy-theme-current)", "\$(cat ~/.local/state/omarchy/current/theme.name)")
+        .replace(INSTALLED_BIRTH, INSTALLED_PACMAN)

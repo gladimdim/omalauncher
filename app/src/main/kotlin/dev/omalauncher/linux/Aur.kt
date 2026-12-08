@@ -1,13 +1,12 @@
 package dev.omalauncher.linux
 
 import android.util.Log
-import dev.omalauncher.httpGet
+import dev.omalauncher.net.httpGet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.net.URLEncoder
 
-/** Searches the AUR over its RPC API: from Android directly, no proot needed. */
 object Aur {
     private const val TAG = "aur"
     private const val RPC = "https://aur.archlinux.org/rpc/v5/search/"
@@ -48,5 +47,4 @@ object Aur {
     }
 }
 
-/** [Package.repo] for AUR results. */
 const val AUR = "aur"

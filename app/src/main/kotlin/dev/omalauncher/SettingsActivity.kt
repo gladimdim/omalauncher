@@ -7,28 +7,34 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.setValue
-import dev.omalauncher.ui.SettingsPage
-import dev.omalauncher.ui.SettingsPages
+import dev.omalauncher.ui.settings.SettingsPage
+import dev.omalauncher.ui.settings.SettingsPages
 
-/**
- * The launcher's settings and the screens they open (style, agents, store, Linux, …):
- * their own task and Recents card, so going home or to a terminal and back finds
- * them as they were. Home, widgets and anything that needs Linux open a screen
- * directly; closing the last one closes the task.
- */
 class SettingsActivity : InstantActivity() {
-
     private val stack = mutableStateListOf<SettingsPage>()
 
-    /** The home page that was showing; the store puts widgets there. */
     private var homePage by mutableIntStateOf(1)
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        open(intent)
+    override fun create(savedInstanceState: Bundle?) {
+        // Android brings this back on its own after it ended the process.
+        runtime.start()
+        // Android ends the process when a permission is turned off on its page: back from it, the same screens show.
+        val saved = savedInstanceState?.getStringArrayList(STATE_STACK)?.mapNotNull { name -> SettingsPage.entries.firstOrNull { it.name == name } }
+        if (saved.isNullOrEmpty()) {
+            open(intent)
+        } else {
+            homePage = savedInstanceState.getInt(EXTRA_HOME_PAGE, homePage)
+            stack += saved
+        }
         setInstantContent {
             SettingsPages(runtime, stack, homePage, onClose = ::closeInstantly)
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putStringArrayList(STATE_STACK, ArrayList(stack.map { it.name }))
+        outState.putInt(EXTRA_HOME_PAGE, homePage)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -36,11 +42,6 @@ class SettingsActivity : InstantActivity() {
         open(intent)
     }
 
-    /**
-     * Settings again comes back to where you were in them. A screen asked for by
-     * name (a widget's link, Linux for a terminal) shows on its own: back from it
-     * returns to whatever asked.
-     */
     private fun open(intent: Intent) {
         homePage = intent.getIntExtra(EXTRA_HOME_PAGE, homePage)
         val page = intent.getStringExtra(EXTRA_PAGE)?.let { name -> SettingsPage.entries.firstOrNull { it.name == name } } ?: SettingsPage.Settings
@@ -52,6 +53,7 @@ class SettingsActivity : InstantActivity() {
     companion object {
         private const val EXTRA_PAGE = "page"
         private const val EXTRA_HOME_PAGE = "home_page"
+        private const val STATE_STACK = "stack"
 
         fun intent(
             context: Context,

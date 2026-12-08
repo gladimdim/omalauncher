@@ -1,0 +1,52 @@
+package dev.omalauncher
+
+import android.content.Context
+import android.net.Uri
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
+import dev.omalauncher.storage.showingStorage
+import kotlinx.coroutines.CompletableDeferred
+
+/** Android's file picker reaches any file, Download's included, which no folder grant does. */
+class PickActivity : ComponentActivity() {
+    private val pick =
+        registerForActivityResult(
+            object : ActivityResultContracts.OpenMultipleDocuments() {
+                override fun createIntent(
+                    context: Context,
+                    input: Array<String>,
+                ) = super.createIntent(context, input).showingStorage()
+            },
+        ) { uris ->
+            answer(uris)
+            finish()
+        }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (savedInstanceState != null && waiting == null) return finish()
+        if (savedInstanceState == null) {
+            runCatching { pick.launch(arrayOf("*/*")) }.onFailure {
+                answer(emptyList())
+                finish()
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        if (isFinishing) answer(emptyList())
+    }
+
+    companion object {
+        @Volatile private var waiting: CompletableDeferred<List<Uri>>? = null
+
+        fun picked(): CompletableDeferred<List<Uri>> = CompletableDeferred<List<Uri>>().also { waiting?.complete(emptyList()); waiting = it }
+
+        private fun answer(uris: List<Uri>) {
+            waiting?.complete(uris)
+            waiting = null
+        }
+    }
+}

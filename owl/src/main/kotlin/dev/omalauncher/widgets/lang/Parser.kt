@@ -1,10 +1,5 @@
 package dev.omalauncher.widgets.lang
 
-/**
- * Recursive-descent parser for widget files. Items need no separators: a new
- * item starts wherever the previous expression can't continue, and `(`/`[`
- * only continue an expression on the same line.
- */
 class Parser private constructor(
     private val src: String,
     private val tokens: List<Token>,
@@ -14,12 +9,10 @@ class Parser private constructor(
     companion object {
         fun parse(src: String): WidgetAst = Parser(src, Lexer(src).run()).widget()
 
-        /** Declarations written as a block: `meta { ... }`, `requires { ... }`. */
-        private val BLOCK_DECLS = setOf("meta", "requires")
+        private val BLOCK_DECLS = setOf("meta", "requires", "strings")
 
-        private val DECLS = setOf("source", "state", "let", "asset", "component", "meta", "requires")
+        private val DECLS = setOf("source", "state", "let", "asset", "component", "meta", "requires", "strings")
 
-        /** Statements that run on a timer or a change, not a touch: `when cond { ... }`. */
         val TRIGGERS = TriggerKind.entries.mapTo(HashSet()) { it.word }
     }
 
@@ -45,10 +38,8 @@ class Parser private constructor(
 
     private fun accept(s: String) = t.isP(s).also { if (it) p++ }
 
-    /** A trailing `persist` on the same line as a state or let. */
     private fun persist() = (t.isId("persist") && !t.nl).also { if (it) p++ }
 
-    /** A trailing `secret` on the same line as a state. */
     private fun secret() = (t.isId("secret") && !t.nl).also { if (it) p++ }
 
     private fun ident(what: String = "name"): String {
@@ -57,7 +48,7 @@ class Parser private constructor(
     }
 
     private fun widget(): WidgetAst {
-        val kind = OwlKind.entries.firstOrNull { t.isId(it.word) } ?: fail("an owl file starts with: widget \"name\" {, face \"name\" {, app \"name\" {, panel \"name\" { or keybar \"name\" {")
+        val kind = OwlKind.entries.firstOrNull { t.isId(it.word) } ?: fail("an owl file starts with: widget \"name\" {, face \"name\" {, app \"name\" {, panel \"name\" {, keybar \"name\" { or strip \"name\" {")
         next()
         val name = if (t.type == T.Str) literalString(next()) else null
         punct("{")
@@ -70,7 +61,6 @@ class Parser private constructor(
     private fun literalString(tok: Token): String =
         tok.parts.singleOrNull()?.let { (it as? StrPart.Lit)?.text } ?: fail("expected a plain string", tok)
 
-    /** Items until the closing brace (not consumed). */
     private fun body(top: Boolean = false): Body {
         val props = ArrayList<Prop>()
         val handlers = ArrayList<Handler>()
@@ -88,11 +78,11 @@ class Parser private constructor(
                     if (!top) fail("'$word' is only allowed at the top of the widget")
                     next()
                     val e = expr()
-                    // `on x first { }`: for x's first value too.
                     val first = word == "on" && t.type == T.Ident && t.text == "first"
-                    if (first) next()
+                    val each = word == "on" && t.type == T.Ident && t.text == "each"
+                    if (first || each) next()
                     if (!t.isP("{")) fail("expected '{' with the statements to run: $word ... { ... }")
-                    decls += Decl.Trigger(word, e, handler(), start.pos, first)
+                    decls += Decl.Trigger(word, e, handler(), start.pos, first, each)
                 }
                 word == "if" -> items += ifItem()
                 word == "for" -> items += forItem()
@@ -187,8 +177,35 @@ class Parser private constructor(
         return Item.For(name, index, list, key, b, pos)
     }
 
+    private fun strings(kw: Token): Decl.Strings {
+        punct("{")
+        val sets = ArrayList<Pair<String, List<Prop>>>()
+        while (!t.isP("}")) {
+            if (accept(";") || accept(",")) continue
+            val first = t
+            val language = ident("language, like en")
+            if (!Regex("[a-z]{2,3}").matches(language)) fail("a language is its code in lowercase, like en, id or pt", first)
+            if (sets.any { it.first == language }) fail("strings has $language twice", first)
+            punct("{")
+            val fields = ArrayList<Prop>()
+            while (!t.isP("}")) {
+                if (accept(";") || accept(",")) continue
+                val at = t
+                val name = ident("string name")
+                if (fields.any { it.name == name }) fail("$language has $name twice", at)
+                punct(":")
+                fields += Prop(name, expr(), at.pos)
+            }
+            punct("}")
+            sets += language to fields
+        }
+        punct("}")
+        return Decl.Strings(sets, kw.pos)
+    }
+
     private fun decl(): Decl {
         val kw = next()
+        if (kw.text == "strings") return strings(kw)
         if (kw.text in BLOCK_DECLS) {
             punct("{")
             val fields = ArrayList<Prop>()
@@ -225,7 +242,6 @@ class Parser private constructor(
                 when (kw.text) {
                     "state" -> {
                         val init = expr()
-                        // In either order, so both together get a clear error.
                         var persist = persist()
                         val secret = secret()
                         if (!persist) persist = persist()
@@ -298,7 +314,6 @@ class Parser private constructor(
             next()
             return Stmt.Assign(start.text, expr(), start.pos)
         }
-        // A state named if or let still assigns, above.
         if (start.isId("if")) {
             next()
             val cond = expr()
@@ -323,8 +338,6 @@ class Parser private constructor(
         if (e !is Expr.Call) fail("expected an assignment (x = ...) or an action like run(\"...\")", start)
         return Stmt.Do(e, start.pos)
     }
-
-    // Expressions, lowest precedence first.
 
     fun expr(): Expr {
         val c = binary(0)
@@ -375,7 +388,6 @@ class Parser private constructor(
                     t.isP(".") -> {
                         next()
                         val nameTok = t
-                        // list.0 as well as obj.field
                         val name = if (t.type == T.Num) next().text else ident("field name")
                         if (t.isP("(") && !t.nl) {
                             val (args, named) = args()

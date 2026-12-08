@@ -5,10 +5,12 @@ import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
 import android.util.Log
-import dev.omalauncher.CountingInputStream
-import dev.omalauncher.LauncherData
-import dev.omalauncher.hex
-import dev.omalauncher.openHttp
+import androidx.annotation.StringRes
+import dev.omalauncher.R
+import dev.omalauncher.system.CountingInputStream
+import dev.omalauncher.storage.LauncherData
+import dev.omalauncher.widgets.lang.hex
+import dev.omalauncher.net.openHttp
 import dev.omalauncher.upgrade.Provisioner
 import dev.omalauncher.upgrade.StepJournal
 import dev.omalauncher.upgrade.writeAtomically
@@ -33,19 +35,14 @@ private const val TAG = "bootstrap"
 private const val ROOTFS_URL = "http://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz"
 private const val TARBALL = "ArchLinuxARM-aarch64-latest.tar.gz"
 
-/** Attempts per network step before setup (or an update) reports a failure. */
 private const val NETWORK_TRIES = 3
 
-/** How long `echo | cat` may take in the guest before setup calls the phone's kernel broken; it takes well under a second. */
 private const val FORK_CHECK_SECONDS = 30L
 
-/** Room for the download (~830 MB). */
 private const val TARBALL_SPACE = 900_000_000L
 
-/** Room for the unpacked system and what setup installs into it (~1.9 GB with an agent), with some to spare. */
 private const val SYSTEM_SPACE = 2_100_000_000L
 
-/** A failure that trying again can't fix, like a full disk: a network step stops at once rather than downloading again. */
 private class NoRetry(
     message: String,
     cause: Throwable? = null,
@@ -58,16 +55,14 @@ private fun Throwable.outOfSpace() =
 
 private fun gigabytes(bytes: Long) = "%.1f GB".format(bytes / 1e9)
 
-/**
- * Omarchy's classic terminal apps. The Nerd Font glyphs come from the
- * symbols-only font: the full JetBrainsMono Nerd family is ~200 MB.
- * Changing this list needs a new id for the packages step.
- */
 private val PACKAGES =
     listOf(
         "foot", "ttf-dejavu", "btop", "fastfetch", "ttf-jetbrains-mono", "ttf-nerd-fonts-symbols-mono",
         "neovim", "starship", "eza", "bat", "fd", "ripgrep", "fzf", "zoxide", "tmux", "gum", "jq", "tealdeer",
         "man-db", "less", "dua-cli", "inxi", "whois", "git", "bash-completion", "pulseaudio", "pulseaudio-alsa", "micro",
+        // What scripts and the Arch wiki take for granted: `hostname`, and `sudo -u` to run a service as its own user
+        // (`su postgres` says the account expired, as Arch locks system accounts).
+        "inetutils", "sudo",
     )
 
 /** Omarchy's Winamp-style player; not in Arch's ARM repos, but upstream ships an arm64 build. */
@@ -75,37 +70,24 @@ private const val CLIAMP_VERSION = "v2.3.0"
 private const val CLIAMP_URL = "https://github.com/bjarneo/cliamp/releases/download/$CLIAMP_VERSION/cliamp-linux-arm64"
 private const val CLIAMP_SHA256 = "827b4aa879feecab33ea621dc1460c60ffa765c210b5046d679ce5a4073d2b32"
 
-private val MIRRORS =
-    listOf(
-        "de.mirror.archlinuxarm.org",
-        "fl.us.mirror.archlinuxarm.org",
-        "eu.mirror.archlinuxarm.org",
-        "dk.mirror.archlinuxarm.org",
-        "mirror.archlinuxarm.org",
-    )
-
 /** Firmware and kernel modules are useless under proot; pacman never unpacks them. */
 private const val NO_EXTRACT = "NoExtract = usr/lib/firmware/* usr/lib/modules/*"
 
-/** What the bootstrap installs; the packages screen doesn't offer to remove these. */
 val CORE_PACKAGES = PACKAGES.toSet()
 
-/** The phases of a fresh install, in order, as the setup screen lists them. */
 enum class Stage(
-    val label: String,
+    @StringRes val label: Int,
 ) {
-    Download("download arch linux"),
-    Extract("unpack the system"),
-    Configure("configure pacman"),
-    Packages("install omarchy's apps"),
-    Agents("install coding agents"),
+    Download(R.string.linux_stage_download),
+    Extract(R.string.linux_stage_extract),
+    Configure(R.string.linux_stage_configure),
+    Packages(R.string.linux_stage_packages),
+    Agents(R.string.linux_stage_agents),
 }
 
-/** Where the optional Linux system stands. The launcher works in every state; Linux features only when [Installed]. */
 sealed interface LinuxState {
     data object Checking : LinuxState
 
-    /** Never installed, or removed: nothing of it is on disk. */
     data object NotInstalled : LinuxState
 
     data class Installing(
@@ -115,7 +97,6 @@ sealed interface LinuxState {
         val log: List<String>,
     ) : LinuxState
 
-    /** An install, or an update that must finish before Linux runs, stopped; [Bootstrap.run] retries it. */
     data class Failed(
         val stage: Stage,
         val message: String,
@@ -127,35 +108,21 @@ sealed interface LinuxState {
     data object Removing : LinuxState
 }
 
-/**
- * One idempotent change to the rootfs. Once it succeeds its [id] is recorded
- * and it doesn't run again; to bring a changed step to existing installs,
- * give it a new id. [network] steps of an update run in the background, so
- * an offline phone still reaches the home screen. [isDone], when set, reads
- * the step's state from disk instead of the journal.
- */
 private class Step(
     val id: String,
     val stage: Stage,
-    val label: String,
+    @StringRes val label: Int,
     val network: Boolean,
-    /** A failure doesn't stop a fresh install: the system works without it, and it's retried later. */
     val optional: Boolean = false,
     val isDone: (() -> Boolean)? = null,
     val run: suspend () -> Unit,
 )
 
-/**
- * Sets up the Arch Linux ARM rootfs and keeps it current. A fresh install
- * runs every [steps] entry behind the setup screen; after an app update only
- * the new ones run, see [Step].
- */
 class Bootstrap(
     private val context: Context,
     private val proot: Proot,
     private val agents: AgentStore,
     private val pacman: Pacman,
-    /** The guest's files; see [Provisioner]. */
     private val provisioner: Provisioner,
 ) {
     private val _state = MutableStateFlow<LinuxState>(LinuxState.Checking)
@@ -163,20 +130,16 @@ class Bootstrap(
 
     val isInstalled get() = _state.value == LinuxState.Installed
 
-    /** An install was started (and may still need to finish), or one finished. */
     val wanted get() = journal.setupComplete || choiceFile.exists()
 
-    /** Update steps running after the home screen is up; Idle when there are none. */
     private val _updates = MutableStateFlow<JobState>(JobState.Idle)
     val updates = _updates.asStateFlow()
 
     private val log = OutputTail(200)
     private val journal = StepJournal(File(proot.filesDir, "rootfs-steps.json"))
 
-    /** The agents picked when installing Linux, one bin per line; its existence means an install was started. */
     private val choiceFile get() = File(proot.filesDir, "setup-agents")
 
-    /** The coding agents setup installs, in the order they were listed. */
     val chosenAgents: List<Agent>
         get() = runCatching { choiceFile.readLines() }.getOrDefault(emptyList()).mapNotNull { bin -> AGENTS.find { it.bin == bin } }
 
@@ -190,49 +153,49 @@ class Bootstrap(
 
     private val steps =
         listOf(
-            Step("rootfs", Stage.Download, "Downloading Arch Linux ARM", network = true) { installRootfs() },
-            Step("etc-2", Stage.Configure, "Configuring the system", network = false) { configure() },
-            // Only before the first setup: a phone where Linux already runs can fork.
-            Step("forks-1", Stage.Configure, "Checking that programs can start", network = false, isDone = { journal.setupComplete }) {
+            Step("rootfs", Stage.Download, R.string.linux_step_download, network = true) { installRootfs() },
+            Step("etc-2", Stage.Configure, R.string.linux_step_configure, network = false) { configure() },
+            Step("forks-1", Stage.Configure, R.string.linux_step_forks, network = false, isDone = { journal.setupComplete }) {
                 checkForks()
             },
-            Step("keyring-1", Stage.Configure, "Initializing pacman keyring", network = false) {
+            Step("machine-id-1", Stage.Configure, R.string.linux_step_configure, network = false) { writeMachineId() },
+            Step("keyring-1", Stage.Configure, R.string.linux_step_keyring, network = false) {
                 guest("pacman-key --init && pacman-key --populate archlinuxarm")
             },
             // The ALARM image ships a kernel and firmware (~1 GB, split into sub-packages) we can't use.
-            Step("no-kernel-1", Stage.Configure, "Removing kernel packages", network = false) {
+            Step("no-kernel-1", Stage.Configure, R.string.linux_step_no_kernel, network = false) {
                 guest("pacman -Rdd --noconfirm linux-aarch64 \$(pacman -Qq | grep ^linux-firmware); true")
             },
-            Step("packages-1", Stage.Packages, "Installing packages", network = true) { guest(pacmanInstall(PACKAGES, refresh = true)) },
-            Step("keymap-1", Stage.Packages, "Compiling keymap", network = false, isDone = { proot.keymap.exists() }) { compileKeymap() },
-            Step("cliamp-$CLIAMP_VERSION", Stage.Packages, "Installing cliamp", network = true) { installCliamp() },
-            // Omarchy's themes were a step here ("omarchy-<ref>") until Linux became optional; ThemeStore fetches them now.
+            Step("packages-2", Stage.Packages, R.string.linux_step_packages, network = true) {
+                try {
+                    guest(pacmanInstall(PACKAGES, refresh = true))
+                } catch (e: IllegalStateException) {
+                    if (Mirrors.downloadFailed(log.toList())) {
+                        Mirrors.rotate(proot.rootfs, log.toList())
+                        Mirrors.clearSyncDatabases(proot.rootfs)
+                    }
+                    throw e
+                }
+            },
+            Step("keymap-1", Stage.Packages, R.string.linux_step_keymap, network = false, isDone = { proot.keymap.exists() }) { compileKeymap() },
+            Step("cliamp-$CLIAMP_VERSION", Stage.Packages, R.string.linux_step_cliamp, network = true) { installCliamp() },
         )
 
     private fun Step.done() = isDone?.invoke() ?: (id in journal)
 
-    /**
-     * Runs the step; one that needs the network gets a few tries, since phone connections drop.
-     * Retrying is cheap: pacman keeps what it already downloaded, and downloads resume.
-     */
     private suspend fun Step.attempt() {
         repeat(if (network) NETWORK_TRIES - 1 else 0) { n ->
             try {
                 return run()
             } catch (e: Exception) {
                 if (e is NoRetry || e is CancellationException) throw e
-                log.add("${e.message}; trying again (${n + 2} of $NETWORK_TRIES)")
+                log.add(text(R.string.linux_log_retrying, "${e.message}", n + 2, NETWORK_TRIES))
                 kotlinx.coroutines.delay(5_000L * (n + 1))
             }
         }
         run()
     }
 
-    /**
-     * Brings Linux to [LinuxState.Installed] if it's wanted: updates an
-     * installed system, or continues an install that was started (also
-     * after the app was killed during it). Otherwise reports NotInstalled.
-     */
     suspend fun run() =
         withContext(Dispatchers.IO) {
             try {
@@ -240,7 +203,6 @@ class Bootstrap(
                     journal.setupComplete -> update()
                     !choiceFile.exists() -> {
                         _state.value = LinuxState.NotInstalled
-                        // Left by a removal that didn't finish (the app was killed, or a file resisted).
                         if (proot.rootfs.exists()) runCatching { LauncherData.deleteTree(proot.rootfs) }.onFailure { Log.e(TAG, "leftover rootfs", it) }
                         return@withContext
                     }
@@ -248,22 +210,25 @@ class Bootstrap(
                 }
                 _state.value = LinuxState.Installed
             } catch (e: Throwable) {
-                // A cancelled install is about to be removed; it didn't fail.
                 if (cancelled) {
                     Log.i(TAG, "setup cancelled")
                     return@withContext
                 }
-                // Errors too (out of memory): otherwise the screen shows the step running forever.
                 Log.e(TAG, "setup failed", e)
                 _state.value = LinuxState.Failed(stage, e.message ?: e.toString(), log.toList())
             }
         }
 
+    fun installedWhileStopped(): Boolean {
+        if (!journal.setupComplete) return false
+        _state.value = LinuxState.Installed
+        return true
+    }
+
     @Volatile private var cancelled = false
 
     @Volatile private var connection: HttpURLConnection? = null
 
-    /** Whether the install can still be cancelled: until setup completes. An update of an installed system can't. */
     val cancellable get() = !journal.setupComplete && !cancelled
 
     /**
@@ -281,7 +246,6 @@ class Bootstrap(
         if (cancelled) throw CancellationException("cancelled")
     }
 
-    /** Starts installing Linux with [picked] coding agents; see [run]. */
     suspend fun install(picked: List<Agent>) {
         choose(picked)
         run()
@@ -299,7 +263,6 @@ class Bootstrap(
                 try {
                     LauncherData.deleteTree(proot.rootfs)
                 } catch (e: Exception) {
-                    // Whatever is left can't run; a later install unpacks over a fresh directory anyway.
                     Log.e(TAG, "rootfs not fully deleted", e)
                 }
                 journal.reset()
@@ -313,22 +276,17 @@ class Bootstrap(
             _state.value = LinuxState.NotInstalled
         }
 
-    /**
-     * A fresh install: every step, in order. A failure stops here and a
-     * retry picks up at the failed step. Agents are extras: the system
-     * works without them, and settings can retry.
-     */
     private suspend fun setup() {
         for (step in steps) {
             if (step.done()) continue
             checkCancelled()
-            report(step.stage, step.label)
+            report(step.stage, text(step.label))
             try {
                 step.attempt()
                 journal.mark(step.id)
             } catch (e: Exception) {
                 if (!step.optional || e is CancellationException) throw e
-                log.add("${step.label} failed: ${e.message}; retry in settings")
+                log.add(text(R.string.linux_log_step_failed, text(step.label), "${e.message}"))
             }
         }
         installAgents()
@@ -336,16 +294,11 @@ class Bootstrap(
         journal.completeSetup()
     }
 
-    /**
-     * After an app update: offline steps run before the home screen, so it
-     * never shows a half-configured system; from the first step that needs
-     * the network on, the rest continue in the background (see [updates]).
-     */
     private suspend fun update() {
         val pending = steps.filterNot { it.done() }
         val blocking = pending.takeWhile { !it.network }
         for (step in blocking) {
-            report(step.stage, step.label)
+            report(step.stage, text(step.label))
             step.run()
             journal.mark(step.id)
         }
@@ -356,7 +309,6 @@ class Bootstrap(
 
     private val backlogRunning = java.util.concurrent.atomic.AtomicBoolean(false)
 
-    /** Runs update steps that need the network; call once the home screen is up. Safe to call again to retry. */
     suspend fun runBacklog() {
         if (!backlogRunning.compareAndSet(false, true)) return
         try {
@@ -373,7 +325,6 @@ class Bootstrap(
             for (step in todo) {
                 _updates.value = JobState.Working(step.label, emptyList())
                 try {
-                    // Package steps run pacman; nothing else may hold its lock meanwhile.
                     pacman.lock.withLock { step.attempt() }
                     journal.mark(step.id)
                 } catch (e: Throwable) {
@@ -385,21 +336,17 @@ class Bootstrap(
             _updates.value = JobState.Idle
         }
 
-    /**
-     * Installs the agents picked on the welcome screen. A failed agent doesn't
-     * fail setup: it can be installed again from settings.
-     */
     private suspend fun installAgents() {
         val chosen = chosenAgents
         for (agent in chosen) {
             if (agents.isInstalled(agent)) continue
             checkCancelled()
             try {
-                report(Stage.Agents, "Installing ${agent.name}")
+                report(Stage.Agents, text(R.string.linux_step_agent, agent.name))
                 guest(agents.installScript(agent))
                 agents.onInstalled(agent)
             } catch (e: IllegalStateException) {
-                log.add("${agent.name} didn't install; try again in settings › coding agents")
+                log.add(text(R.string.linux_log_agent_failed, agent.name))
             }
         }
         chosen.firstOrNull { agents.isInstalled(it) }?.let(agents::choose)
@@ -416,11 +363,8 @@ class Bootstrap(
         _state.value = LinuxState.Installing(stage, step, progress, log.toList())
     }
 
-    /** Always a fresh unpack: this step only runs until one completed, so a rootfs here is a half-unpacked one. */
     private fun installRootfs() {
-        // Unpacking replaces the rootfs: the user's home, packages and agents. Only ever before a setup finished.
         check(!journal.setupComplete) { "refusing to replace a set-up system" }
-        // A half-unpacked rootfs from an earlier try only takes up room the download needs.
         LauncherData.deleteTree(proot.rootfs)
         val tarball =
             try {
@@ -432,33 +376,26 @@ class Bootstrap(
             extract(tarball)
         } catch (e: Exception) {
             if (e is NoRetry || e is CancellationException || e.outOfSpace()) {
-                // The download is fine and kept for the next try; what was unpacked gives its room back.
                 runCatching { LauncherData.deleteTree(proot.rootfs) }
                 throw if (e is NoRetry || e is CancellationException) e else outOfSpace(e)
             }
-            // A truncated or bogus download (a captive portal's page) would fail every retry otherwise.
             if (tarball.parentFile == context.cacheDir) tarball.delete()
             throw e
         }
-        tarball.delete() // ~830 MB we no longer need
+        tarball.delete()
     }
 
-    /** Stops before writing when the app's storage has less than [bytes] free: a full phone fails at once, not after the download. */
     private fun requireSpace(bytes: Long) {
         val free = proot.filesDir.usableSpace
         if (free < bytes) {
-            throw NoRetry("not enough space: Linux needs ${gigabytes(bytes)} free, the phone has ${gigabytes(free)}; free some up, then try again")
+            throw NoRetry(text(R.string.linux_error_no_space, gigabytes(bytes), gigabytes(free)))
         }
     }
 
     private fun outOfSpace(e: Exception) =
-        NoRetry("the phone ran out of space; Linux needs about ${gigabytes(TARBALL_SPACE + SYSTEM_SPACE)} free; free some up, then try again", e)
+        NoRetry(text(R.string.linux_error_out_of_space, gigabytes(TARBALL_SPACE + SYSTEM_SPACE)), e)
 
-    /**
-     * Prefers a tarball pushed via adb to the app's external files dir; downloads otherwise.
-     * An interrupted download resumes where it stopped, as long as the file on the server is
-     * still the same one (If-Range): "latest" moves, and two versions mustn't be spliced.
-     */
+    /** The server's "latest" moves: a download resumes only while If-Range says it's still the same file. */
     private fun obtainTarball(): File {
         val external = context.getExternalFilesDir(null)?.let { File(it, TARBALL) }
         if (external != null && external.exists()) return external
@@ -467,7 +404,7 @@ class Bootstrap(
         val partial = File(context.cacheDir, "$TARBALL.part")
         val validator = File(context.cacheDir, "$TARBALL.version")
         requireSpace(TARBALL_SPACE - (if (partial.exists()) partial.length() else 0L) + SYSTEM_SPACE)
-        report(Stage.Download, "Downloading Arch Linux ARM", 0f)
+        report(Stage.Download, text(R.string.linux_step_download), 0f)
         val conn = openHttp(ROOTFS_URL)
         connection = conn
         try {
@@ -478,13 +415,11 @@ class Bootstrap(
             conn.disconnect()
         }
         checkCancelled()
-        // Only a complete download is kept for a retry.
-        check(partial.renameTo(target)) { "can't move the download into place" }
+        check(partial.renameTo(target)) { text(R.string.linux_error_move_download) }
         validator.delete()
         return target
     }
 
-    /** Into [partial], continuing it if the server still has the version [validator] names. Throws if it ends short. */
     private fun download(
         conn: HttpURLConnection,
         partial: File,
@@ -496,7 +431,7 @@ class Bootstrap(
             conn.setRequestProperty("If-Range", validator.readText())
         }
         val resumed = conn.responseCode == HttpURLConnection.HTTP_PARTIAL
-        if (conn.responseCode !in 200..299) error("download failed: HTTP ${conn.responseCode}")
+        if (conn.responseCode !in 200..299) error(text(R.string.linux_error_http, conn.responseCode))
         val start = if (resumed) have else 0L
         val total = conn.contentLengthLong.let { if (it > 0) it + start else -1L }
         (conn.getHeaderField("ETag") ?: conn.getHeaderField("Last-Modified"))?.let(validator::writeText) ?: validator.delete()
@@ -515,23 +450,22 @@ class Bootstrap(
                         lastReport = done
                         report(
                             Stage.Download,
-                            if (total > 0) "${done shr 20} of ${total shr 20} MB" else "${done shr 20} MB",
+                            if (total > 0) text(R.string.linux_step_downloaded, done shr 20, total shr 20) else text(R.string.linux_step_downloaded_unknown, done shr 20),
                             if (total > 0) done.toFloat() / total else null,
                         )
                     }
                 }
             }
         }
-        check(total <= 0 || partial.length() == total) { "the download was cut short; retry to continue it" }
+        check(total <= 0 || partial.length() == total) { text(R.string.linux_error_cut_short) }
     }
 
     private fun extract(tarball: File) {
-        report(Stage.Extract, "Starting", 0f)
+        report(Stage.Extract, text(R.string.linux_step_extract_start), 0f)
         val root = proot.rootfs
         LauncherData.deleteTree(root)
         requireSpace(SYSTEM_SPACE)
         root.mkdirs()
-        // Nothing we recorded about the old rootfs holds for this one.
         journal.reset()
         provisioner.forgetAll()
         val total = tarball.length()
@@ -557,11 +491,11 @@ class Bootstrap(
                         if (target.exists()) target.copyTo(file, overwrite = true)
                     }
                     entry.isFile -> file.outputStream().use { tar.copyTo(it) }
-                    else -> continue // device nodes, fifos
+                    else -> continue
                 }
                 if (!entry.isSymbolicLink) runCatching { Os.chmod(file.path, entry.mode and 0x1ff or 0x180) }
                 if (++count % 500 == 0) {
-                    report(Stage.Extract, "$count files", counter.count.toFloat() / total)
+                    report(Stage.Extract, context.resources.getQuantityString(R.plurals.linux_step_extracted, count, count), counter.count.toFloat() / total)
                 }
             }
         }
@@ -578,12 +512,11 @@ class Bootstrap(
         val root = proot.rootfs
         File(root, "etc/resolv.conf").apply {
             delete()
-            writeText("nameserver 8.8.8.8\nnameserver 1.1.1.1\n")
+            writeText(LinuxDns.resolvConf(emptyList(), null))
         }
         File(root, "etc/hosts").writeText("127.0.0.1 localhost\n::1 localhost\n")
         File(root, "etc/locale.conf").writeText("LANG=C.UTF-8\n")
-        // The geo-balanced default mirror often lags behind; pacman falls through this list on 404s.
-        File(root, "etc/pacman.d/mirrorlist").writeText(MIRRORS.joinToString("") { "Server = http://$it/\$arch/\$repo\n" })
+        File(root, Mirrors.PATH).writeText(Mirrors.mirrorlist(Mirrors.ordered(Mirrors.country(context))))
         // pacman drops privileges and uses Landlock for downloads; neither works under proot.
         // Its low-speed timeout aborts big packages on slow phone connections, every retry.
         val conf = File(root, "etc/pacman.conf")
@@ -593,6 +526,15 @@ class Bootstrap(
                 .replace(Regex("(?m)^(DownloadUser|CheckSpace|DisableSandbox|DisableDownloadTimeout|NoExtract)\\b.*\n"), "")
                 .replaceFirst("[options]", "[options]\nDisableSandbox\nDisableDownloadTimeout\n$NO_EXTRACT"),
         )
+    }
+
+    /**
+     * The image's /etc/machine-id is empty for systemd to fill at first boot, and the guest never boots: D-Bus
+     * and what asks it for the machine's id called that invalid. An id that's there is kept.
+     */
+    private fun writeMachineId() {
+        val file = File(proot.rootfs, "etc/machine-id")
+        if (runCatching { file.readText() }.getOrDefault("").isBlank()) file.writeText(java.util.UUID.randomUUID().toString().replace("-", "") + "\n")
     }
 
     private fun compileKeymap() {
@@ -612,7 +554,6 @@ class Bootstrap(
         val target = File(proot.rootfs, "usr/local/bin/cliamp")
         val tmp = File(target.parentFile, ".cliamp.download")
         val digest = MessageDigest.getInstance("SHA-256")
-        // Runs under pacman's lock, so a stalled download must time out rather than hold it.
         val conn = openHttp(CLIAMP_URL, connectTimeout = 10_000, readTimeout = 20_000)
         try {
             conn.useCaches = false
@@ -629,13 +570,12 @@ class Bootstrap(
         }
         if (digest.digest().hex() != CLIAMP_SHA256) {
             tmp.delete()
-            error("cliamp download doesn't match $CLIAMP_VERSION")
+            error(text(R.string.linux_error_cliamp_mismatch, CLIAMP_VERSION))
         }
         tmp.setExecutable(true, false)
-        // One rename, so a running cliamp is never replaced by half a file.
         if (!tmp.renameTo(target)) {
             tmp.delete()
-            error("can't replace $target")
+            error(text(R.string.linux_error_cant_replace, target))
         }
     }
 
@@ -651,22 +591,24 @@ class Bootstrap(
         if (process.waitFor(FORK_CHECK_SECONDS, TimeUnit.SECONDS)) {
             reader.join(1_000)
             output.lines().forEach(log::add)
-            check(process.exitValue() == 0 && "forks" in output) { "Linux can't run commands here (exit ${process.exitValue()})" }
+            check(process.exitValue() == 0 && "forks" in output) { text(R.string.linux_error_cant_run, process.exitValue()) }
             return
         }
         process.destroyForcibly()
         // The guest shell is proot's tracee and outlives a killed proot.
         proot.killAll()
         log.add("a guest command that starts another one didn't finish in $FORK_CHECK_SECONDS s (kernel ${System.getProperty("os.version")})")
-        error(
-            "this phone's kernel stops Linux programs from starting other programs, so setup can't go on. " +
-                "custom ROMs with a 4.14 kernel need kernel commit 05b289263772 from their maintainer; see github issue #105",
-        )
+        error(text(R.string.linux_error_kernel))
     }
+
+    private fun text(
+        @StringRes id: Int,
+        vararg args: Any,
+    ) = context.getString(id, *args)
 
     private fun guest(script: String) {
         log.add("$ $script")
         val code = proot.run(script) { line -> if (log.add(line)) report(stage, step) }
-        check(code == 0) { "`${script.take(60)}` failed (exit $code)" }
+        check(code == 0) { text(R.string.linux_error_command, script.take(60), code) }
     }
 }

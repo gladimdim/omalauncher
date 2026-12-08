@@ -2,9 +2,10 @@ package dev.omalauncher.widgets
 
 import android.content.ComponentName
 import android.content.Context
-import dev.omalauncher.AndroidApp
-import dev.omalauncher.AndroidShortcut
-import dev.omalauncher.ShortcutRef
+import androidx.core.content.edit
+import dev.omalauncher.apps.AndroidApp
+import dev.omalauncher.apps.AndroidShortcut
+import dev.omalauncher.apps.ShortcutRef
 import androidx.compose.runtime.mutableStateListOf
 import dev.omalauncher.linux.LinuxApp
 import dev.omalauncher.upgrade.Versioned
@@ -12,21 +13,17 @@ import dev.omalauncher.upgrade.mapObjects
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Anything on the home grid. [key] identifies its cell in [WidgetLayout]. */
 sealed interface HomeItem {
     val key: String
     val page: Int
     val size: Pair<Int, Int>?
     val minSize: Pair<Int, Int>
 
-    /** App shortcuts are fixed 1x1 icons; only widgets resize. */
     val resizable: Boolean get() = true
 
-    /** A page (`face "…" { }`): it has no cell, and fills a home page of its own; see [WidgetLayout.owner]. */
     val isFace: Boolean get() = false
 }
 
-/** Equal while its spec is the same object, so pages that didn't change skip recomposition. */
 data class WidgetItem(
     val spec: WidgetSpec,
 ) : HomeItem {
@@ -38,20 +35,14 @@ data class WidgetItem(
     override val isFace get() = spec.isFace
 }
 
-/**
- * An app pinned from the drawer: an Android activity, a Linux .desktop entry, an owl app, or a shortcut an Android
- * app made (see [AndroidShortcut]). In [folder], it has no cell of its own.
- */
 data class Shortcut(
     override val key: String,
     override val page: Int,
     val label: String,
     val component: ComponentName? = null,
-    /** [component]'s or [androidShortcut]'s profile, as in [AndroidApp.profile]. */
     val profile: Long? = null,
     val linux: LinuxApp? = null,
     val androidShortcut: ShortcutRef? = null,
-    /** An owl app's file name. */
     val owl: String? = null,
     val folder: String? = null,
 ) : HomeItem {
@@ -60,12 +51,10 @@ data class Shortcut(
     override val resizable get() = false
 }
 
-/** Pinned apps grouped under one 1x1 tile, made by dropping an app on another, like stock Android. */
 data class Folder(
     override val key: String,
     override val page: Int,
     val apps: List<Shortcut>,
-    /** Shown under its tile and atop its panel; null for none, as folders start. */
     val name: String? = null,
 ) : HomeItem {
     override val size get() = 1 to 1
@@ -73,18 +62,13 @@ data class Folder(
     override val resizable get() = false
 }
 
-/** A folder as saved; its apps are the shortcuts that name it. */
 data class FolderEntry(
     val key: String,
     val page: Int,
     val name: String? = null,
 )
 
-/**
- * Pinned apps and their folders, saved launcher-side next to the grid layout, and in layout.toml by [HomeStore].
- * Folders are saved apart from the apps, so a launcher that predates them
- * still reads its apps (each back on the grid on its own).
- */
+/** Folders are saved apart from the apps, so a launcher that predates them still reads its apps (each back on the grid on its own). */
 class Shortcuts(
     context: Context,
     private val layout: WidgetLayout,
@@ -100,20 +84,18 @@ class Shortcuts(
         (Versioned.read(prefs.getString(FOLDERS, null), VERSION) as? JSONArray)?.let { array ->
             folderEntries += array.mapObjects { FolderEntry(it.getString("key"), it.optInt("page", 1), it.optString("name").ifEmpty { null }) }
         }
-        // An app whose folder is gone goes back on the grid.
         val known = folderEntries.map { it.key }.toSet()
         for (i in items.indices) if (items[i].folder?.let { it !in known } == true) items[i] = items[i].copy(folder = null)
     }
 
-    /** Apps and folders on the grid; apps in a folder show inside it instead. */
-    fun onGrid(): List<HomeItem> =
-        items.filter { it.folder == null } +
-            folderEntries.map { f -> Folder(f.key, f.page, items.filter { it.folder == f.key }, f.name) }
+    fun onGrid(screen: Screen = layout.screen): List<HomeItem> {
+        if (screen == Screen.MAIN) return items.filter { it.folder == null } + folderEntries.map { f -> Folder(f.key, f.page, items.filter { it.folder == f.key }, f.name) }
+        // Compose: reading it makes a page chosen on this screen recompute home's items.
+        layout.pageStamp
+        return items.filter { it.folder == null }.map { it.copy(page = layout.page(it.key, screen) ?: screen.fromMain(it.page)) } +
+            folderEntries.map { f -> Folder(f.key, layout.page(f.key, screen) ?: screen.fromMain(f.page), items.filter { it.folder == f.key }, f.name) }
+    }
 
-    /**
-     * Drops [app] on [target]: into it if it's a folder, otherwise both go into a new
-     * folder in [target]'s cell. Returns the folder's key, or null if [target] isn't an app or folder.
-     */
     fun group(
         app: Shortcut,
         target: HomeItem,
@@ -124,10 +106,12 @@ class Shortcuts(
                 is Folder -> target.key
                 is Shortcut -> {
                     val key = "folder:" + System.currentTimeMillis().toString(36)
-                    folderEntries += FolderEntry(key, target.page)
-                    layout.cell(target.key)?.let { layout.set(key, it) }
+                    val saved = items.first { it.key == target.key }
+                    folderEntries += FolderEntry(key, saved.page)
+                    if (layout.screen != Screen.MAIN) layout.setPage(key, target.page)
+                    for (screen in Screen.entries) layout.cell(target.key, screen)?.let { layout.set(key, it, screen) }
                     layout.remove(target.key)
-                    setFolder(target.key, key, target.page)
+                    setFolder(target.key, key, saved.page)
                     key
                 }
                 else -> return null
@@ -141,7 +125,6 @@ class Shortcuts(
         return folder
     }
 
-    /** Names folder [key]; a blank [name] leaves it unnamed. */
     fun rename(
         key: String,
         name: String,
@@ -152,10 +135,6 @@ class Shortcuts(
         save()
     }
 
-    /**
-     * Moves an app within its folder to just before [before], or after the folder's last app if that's null.
-     * A folder's order is its apps' order in [items].
-     */
     fun moveBefore(
         key: String,
         before: String?,
@@ -176,22 +155,20 @@ class Shortcuts(
     ) {
         val i = items.indexOfFirst { it.key == key }
         if (i < 0) return
-        // Last in the folder, like stock launchers.
         val app = items.removeAt(i).copy(folder = folder, page = page)
         items += app
     }
 
-    /**
-     * A folder of fewer than two apps goes away, like on stock Android: the app
-     * left takes its cell, unless it already has one of its own.
-     */
     private fun tidy() {
         for (f in folderEntries.toList()) {
             val apps = items.filter { it.folder == f.key }
             if (apps.size >= 2) continue
             layout.save()
             apps.firstOrNull()?.let { app ->
-                if (layout.cell(app.key) == null) layout.cell(f.key)?.let { layout.set(app.key, it) }
+                for (screen in Screen.entries) {
+                    if (layout.cell(app.key, screen) == null) layout.cell(f.key, screen)?.let { layout.set(app.key, it, screen) }
+                    if (screen != Screen.MAIN) layout.page(f.key, screen)?.let { layout.setPage(app.key, it, screen) }
+                }
                 setFolder(app.key, null, f.page)
             }
             folderEntries.remove(f)
@@ -244,7 +221,6 @@ class Shortcuts(
         page: Int,
     ) = add(Shortcut(keyOf(spec), page, spec.name, owl = spec.file.name))
 
-    /** Takes an owl app off the home screen, cell and all, once its file is deleted. */
     fun removeOwl(spec: WidgetSpec) {
         val key = keyOf(spec)
         if (items.none { it.key == key }) return
@@ -254,7 +230,6 @@ class Shortcuts(
 
     private fun keyOf(spec: WidgetSpec) = "owl:" + spec.file.name
 
-    /** Takes [shortcut] off the home screen, cell and all, once it's removed from the phone. */
     fun removeAndroidShortcut(shortcut: AndroidShortcut) {
         val key = keyOf(shortcut)
         if (items.none { it.key == key }) return
@@ -264,20 +239,37 @@ class Shortcuts(
 
     private fun keyOf(shortcut: AndroidShortcut) = "shortcut:" + shortcut.key
 
-    /** Pinning an app that's already on the home screen moves it to [Shortcut.page], out of its folder. */
     private fun add(shortcut: Shortcut) {
         items.removeAll { it.key == shortcut.key }
-        items += shortcut
+        if (layout.screen == Screen.MAIN) {
+            items += shortcut
+        } else {
+            items += shortcut.copy(page = 1)
+            layout.setPage(shortcut.key, shortcut.page)
+        }
         tidy()
         save()
     }
 
-    /** Puts an app or folder on [page]; an app moved out of its folder lands on the grid on its own. */
     fun move(
         key: String,
         page: Int,
+        screen: Screen = layout.screen,
     ) {
         val f = folderEntries.indexOfFirst { it.key == key }
+        if (screen != Screen.MAIN) {
+            if (f < 0) {
+                val i = items.indexOfFirst { it.key == key }
+                if (i < 0) return
+                if (items[i].folder != null) {
+                    items[i] = items[i].copy(folder = null)
+                    tidy()
+                    save()
+                }
+            }
+            layout.setPage(key, page, screen)
+            return
+        }
         if (f >= 0) {
             folderEntries[f] = folderEntries[f].copy(page = page)
             for (i in items.indices) if (items[i].folder == key) items[i] = items[i].copy(page = page)
@@ -290,10 +282,6 @@ class Shortcuts(
         save()
     }
 
-    /**
-     * Home's apps and folders as layout.toml has them: [apps] in order, each folder's in its order. Apps and folders
-     * no longer there lose their cells.
-     */
     fun replace(
         apps: List<Shortcut>,
         folders: List<FolderEntry>,
@@ -308,7 +296,6 @@ class Shortcuts(
         save()
     }
 
-    /** Takes an app, or a folder with all its apps, off the home screen. */
     fun remove(key: String) {
         if (folderEntries.removeAll { it.key == key }) {
             items.filter { it.folder == key }.forEach { layout.remove(it.key) }
@@ -332,7 +319,6 @@ class Shortcuts(
             s.component?.let { o.put("component", it.flattenToString()) }
             s.profile?.let { o.put("profile", it) }
             s.androidShortcut?.let { o.put("shortcut", JSONObject().put("package", it.packageName).put("id", it.id)) }
-            // A snapshot of the desktop entry, for when it's gone; while it exists, the launcher runs the current one.
             s.linux?.let {
                 o.put(
                     "linux",
@@ -349,15 +335,13 @@ class Shortcuts(
         }
         val folders = JSONArray()
         for (f in folderEntries) folders.put(JSONObject().put("key", f.key).put("page", f.page).putOpt("name", f.name))
-        prefs
-            .edit()
-            .putString(ITEMS, Versioned.write(VERSION, array))
-            .putString(FOLDERS, Versioned.write(VERSION, folders))
-            .apply()
+        prefs.edit {
+            putString(ITEMS, Versioned.write(VERSION, array))
+            putString(FOLDERS, Versioned.write(VERSION, folders))
+        }
         onSave()
     }
 
-    /** Called after every save; [HomeStore] writes layout.toml then. */
     var onSave: () -> Unit = {}
 
     private companion object {

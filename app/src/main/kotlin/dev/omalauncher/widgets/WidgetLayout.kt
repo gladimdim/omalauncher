@@ -3,13 +3,14 @@ package dev.omalauncher.widgets
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.setValue
+import androidx.core.content.edit
 import dev.omalauncher.upgrade.Versioned
 import dev.omalauncher.upgrade.mapEntries
 import org.json.JSONObject
 
-/** A widget's place on its page's grid, in cells. */
 data class Cell(
     val x: Int,
     val y: Int,
@@ -21,10 +22,6 @@ data class Cell(
 
     fun overlaps(o: Cell) = x < o.right && o.x < right && y < o.bottom && o.y < bottom
 
-    /**
-     * This cell, placed on a grid of [from] columns, moved onto one of [to]: its left edge and width scale down
-     * to whole cells, and it stays at least [minWidth] wide, or the whole width, by moving left.
-     */
     fun rescaled(
         from: Int,
         to: Int,
@@ -32,70 +29,147 @@ data class Cell(
     ): Cell {
         if (from == to) return this
         val x = x * to / from
-        val w = maxOf((w * to / from).coerceIn(1, to - x), minWidth.coerceAtMost(to))
+        // A tile in layout.toml can start past its own columns, so x can be at or past the new edge.
+        val w = maxOf((w * to / from).coerceIn(1, (to - x).coerceAtLeast(1)), minWidth.coerceAtMost(to))
         return copy(x = x.coerceAtMost(to - w), w = w)
     }
 }
 
-/**
- * The page left of the first, like a stock launcher's feed; pages further left count down from it. Each holds one face
- * ([HomeItem.isFace]) and no tiles, and an empty one always waits left of the leftmost.
- */
 const val FACE_PAGE = 0
 
-/** Left of page 1: a face's place, never a tile's. */
 fun isFacePage(page: Int) = page <= FACE_PAGE
 
-/** The home grid's columns before they could be set: a saved layout that doesn't say has this many. */
+/** A saved layout that doesn't say its columns has this many. */
 const val CLASSIC_COLUMNS = 6
 
-/**
- * Where each widget and pinned app sits on the home grid, keyed by file name
- * (or shortcut key), and the page a widget was moved to on the phone. Kept apart
- * from the widget files, so rearranging never rewrites the files agents own:
- * [HomeStore] writes it all to layout.toml, which agents may edit instead.
- */
+/** [key] names it in saved data and in layout.toml's `[cover]` and `[unfolded]` sections. */
+enum class Screen(
+    val key: String,
+    val ownColumns: Boolean = false,
+) {
+    MAIN("main"),
+    COVER("cover"),
+    UNFOLDED("unfolded", ownColumns = true),
+    ;
+
+    fun fromMain(page: Int) = if (this == UNFOLDED && page >= 1) (page + 1) / 2 else page
+}
+
+fun seedUnfolded(
+    main: List<Triple<String, Int, Cell?>>,
+    mainColumns: Int,
+    columns: Int,
+    minWidth: (String) -> Int,
+): Map<String, Pair<Int, Cell?>> {
+    val kept = HashMap<Int, MutableList<Cell>>()
+    return main.associate { (key, page, cell) ->
+        val to = Screen.UNFOLDED.fromMain(page)
+        val placed =
+            cell
+                ?.takeIf { page >= 1 }
+                ?.let { if (page % 2 == 0) it.copy(x = it.x + mainColumns) else it }
+                ?.rescaled(2 * mainColumns, columns, minWidth(key))
+                ?.takeIf { c -> kept[to].orEmpty().none { it.overlaps(c) } }
+                ?.also { kept.getOrPut(to) { ArrayList() } += it }
+        key to (to to placed)
+    }
+}
+
 class WidgetLayout(
     context: Context,
 ) {
     private val prefs = context.getSharedPreferences("widget_grid", Context.MODE_PRIVATE)
-    private val cells = mutableStateMapOf<String, Cell>()
-    /** Read while compiling widgets, off the main thread. */
-    private val pages = java.util.concurrent.ConcurrentHashMap<String, Int>()
+    private val cellsOf = Screen.entries.associateWith { mutableStateMapOf<String, Cell>() }
+    private val pagesOf = Screen.entries.associateWith { java.util.concurrent.ConcurrentHashMap<String, Int>() }
 
-    /** Columns of the home grid the cells are on; saved with them, so [regrid] can move them onto another. */
-    var columns by mutableIntStateOf(CLASSIC_COLUMNS)
+    var screen: Screen by mutableStateOf(Screen.MAIN)
         private set
+
+    var pageStamp by mutableIntStateOf(0)
+        private set
+
+    private val cells get() = cellsOf.getValue(screen)
+    private val pages get() = pagesOf.getValue(screen)
+
+    fun has(screen: Screen) = cellsOf.getValue(screen).isNotEmpty() || pagesOf.getValue(screen).isNotEmpty()
+
+    fun show(screen: Screen) {
+        if (screen == this.screen) return
+        this.screen = screen
+        pageStamp++
+    }
+
+    fun reset(screen: Screen) {
+        cellsOf.getValue(screen).clear()
+        pagesOf.getValue(screen).clear()
+        pageStamp++
+        save()
+    }
+
+    private val columnsBy = Screen.entries.filter { it.ownColumns }.associateWith { mutableIntStateOf(CLASSIC_COLUMNS) }
+    private var mainColumns by mutableIntStateOf(CLASSIC_COLUMNS)
+
+    fun columnsOf(screen: Screen) = columnsBy[screen]?.intValue ?: mainColumns
+
+    val columns get() = columnsOf(screen)
 
     init {
         (Versioned.read(prefs.getString(LAYOUT, null), VERSION) as? JSONObject)?.let { data ->
-            columns = columnsOf(data)
+            mainColumns = savedColumns(data, Screen.MAIN)
+            for ((screen, c) in columnsBy) c.intValue = savedColumns(data, screen)
             load(data)
         }
     }
 
-    private fun columnsOf(data: JSONObject) = data.optInt("columns", CLASSIC_COLUMNS).takeIf { it > 0 } ?: CLASSIC_COLUMNS
+    private fun suffix(screen: Screen) = if (screen == Screen.MAIN) "" else "_${screen.key}"
 
-    private fun load(data: JSONObject) {
-        val saved = columnsOf(data)
-        data.optJSONObject("cells")?.mapEntries { _, c -> Cell(c.getInt("x"), c.getInt("y"), c.getInt("w"), c.getInt("h")).rescaled(saved, columns) }?.let(cells::putAll)
-        data.optJSONObject("pages")?.let { p -> for (k in p.keys()) pages[k] = p.optInt(k, 1) }
+    /** One saved before [screen] had its own columns has the main grid's. */
+    private fun savedColumns(
+        data: JSONObject,
+        screen: Screen,
+    ): Int {
+        val main = data.optInt("columns", CLASSIC_COLUMNS).takeIf { it > 0 } ?: CLASSIC_COLUMNS
+        return if (screen.ownColumns) data.optInt("columns${suffix(screen)}", main).takeIf { it > 0 } ?: main else main
     }
 
-    /**
-     * Moves every cell onto a grid of [to] columns (see [Cell.rescaled]); a widget stays as wide as its
-     * [HomeItem.minSize] allows. A tile that lands on one before it on its page in [tiles] (each page's, in the
-     * order they keep their spots) loses its cell, so its page places it afresh in its first free spot, or moves
-     * it to a page with room.
-     */
+    private fun load(data: JSONObject) {
+        // The main screen's keys are "cells" and "pages", as saved before there were two screens.
+        for (screen in Screen.entries) {
+            val suffix = suffix(screen)
+            data.optJSONObject("cells$suffix")?.mapEntries { _, c -> Cell(c.getInt("x"), c.getInt("y"), c.getInt("w"), c.getInt("h")) }?.let(cellsOf.getValue(screen)::putAll)
+            data.optJSONObject("pages$suffix")?.let { p -> for (k in p.keys()) pagesOf.getValue(screen)[k] = p.optInt(k, 1) }
+        }
+    }
+
+    fun seed(
+        screen: Screen,
+        seed: Map<String, Pair<Int, Cell?>>,
+    ) {
+        val cells = cellsOf.getValue(screen)
+        val pages = pagesOf.getValue(screen)
+        for ((key, at) in seed) {
+            pages[key] = at.first
+            at.second?.let { cells[key] = it }
+        }
+        pageStamp++
+        save()
+    }
+
     fun regrid(
         to: Int,
         tiles: List<List<HomeItem>>,
+        screen: Screen = Screen.MAIN,
     ) {
-        if (to == columns) return
+        val from = columnsOf(screen)
+        if (to == from) return
         val minWidth = tiles.flatten().associate { it.key to it.minSize.first }
-        for ((key, c) in cells.toMap()) cells[key] = c.rescaled(columns, to, minWidth[key] ?: 1)
-        columns = to
+        val on = Screen.entries.filter { if (screen.ownColumns) it == screen else !it.ownColumns }
+        for (s in on) {
+            val screenCells = cellsOf.getValue(s)
+            for ((key, c) in screenCells.toMap()) screenCells[key] = c.rescaled(from, to, minWidth[key] ?: 1)
+        }
+        columnsBy[screen]?.let { it.intValue = to } ?: run { mainColumns = to }
+        val cells = cellsOf.getValue(screen)
         for (items in tiles) {
             val kept = ArrayList<Cell>()
             for (item in items) {
@@ -106,67 +180,64 @@ class WidgetLayout(
         save()
     }
 
-    /** The page [name] was moved to on the phone, if it was. */
-    fun page(name: String) = pages[name]
+    fun page(
+        name: String,
+        screen: Screen = this.screen,
+    ): Int? = pagesOf.getValue(screen)[name]
+
+    fun chosenPage(
+        name: String,
+        screen: Screen = this.screen,
+    ): Int? = pagesOf.getValue(screen)[name] ?: if (screen == Screen.MAIN) null else pagesOf.getValue(Screen.MAIN)[name]?.let(screen::fromMain)
+
+    fun pageOn(
+        name: String,
+        filePage: Int,
+        screen: Screen = this.screen,
+    ): Int = chosenPage(name, screen) ?: screen.fromMain(filePage)
 
     fun setPage(
         name: String,
         page: Int,
+        screen: Screen = this.screen,
     ) {
-        pages[name] = page
+        pagesOf.getValue(screen)[name] = page
+        pageStamp++
         save()
     }
 
-    fun cell(name: String) = cells[name]
+    fun cell(
+        name: String,
+        screen: Screen = this.screen,
+    ) = cellsOf.getValue(screen)[name]
 
-    /** Live update while dragging; [save] persists. An unchanged cell isn't written, so pointer moves within it don't recompose the page. */
     fun set(
         name: String,
         cell: Cell,
+        screen: Screen = this.screen,
     ) {
+        val cells = cellsOf.getValue(screen)
         if (cells[name] != cell) cells[name] = cell
     }
 
-    /**
-     * Rows the home grid had in portrait on a window of [size] (its short and long side, so both
-     * orientations share it). Landscape turns that grid on its side, so every tile keeps its cell.
-     */
     fun portraitRows(size: String) = prefs.getInt(PORTRAIT_ROWS + size, 0).takeIf { it > 0 }
 
     fun setPortraitRows(
         size: String,
         rows: Int,
     ) {
-        if (portraitRows(size) != rows) prefs.edit().putInt(PORTRAIT_ROWS + size, rows).apply()
+        if (portraitRows(size) != rows) prefs.edit { putInt(PORTRAIT_ROWS + size, rows) }
     }
 
-    /** The grid last laid out on screen, columns and rows; every page shares it. */
     var grid: Pair<Int, Int>? = null
         private set
 
-    /**
-     * The face ([HomeItem.isFace]) that [items], one page's, show: the first of them, while no tile
-     * there has a cell. A face keeps no cell, so the tiles that were there first keep the page, and
-     * a widget that becomes a face (or back) never overlaps them or comes back as a tile the page's size.
-     * One placed on the phone comes before one there by its file's `page:` alone, so a new face file
-     * (`page: 0` by default) doesn't push the face already on that page away.
-     */
     fun owner(items: List<HomeItem>): HomeItem? {
         val face = items.filter { it.isFace }.sortedBy { !pages.containsKey(it.key) }.firstOrNull() ?: return null
         return face.takeIf { items.none { !it.isFace && cells[it.key] != null } }
     }
 
-    /**
-     * Gives widgets that have no cell yet one at their declared size, in the
-     * first free spot. Saved cells are never rewritten here: a temporarily
-     * small page (keyboard, rotation) must not destroy the user's layout.
-     *
-     * Returns the items that don't fit at their size; they get no cell, so
-     * the caller can move them to a page with room instead of squeezing them
-     * in or stacking them on top of other tiles. That includes apps pinned to
-     * a full page, such as page 1 of a fresh install, and on a face's page everything but it: the
-     * tiles had no cell there yet. A face that finds tiles on its page is homeless itself.
-     */
+    /** Never rewrites saved cells: a page made small for a while (keyboard, rotation) must not destroy the user's layout. */
     fun place(
         items: List<HomeItem>,
         cols: Int,
@@ -195,12 +266,6 @@ class WidgetLayout(
         return homeless
     }
 
-    /**
-     * Gives [item] a free spot at its size among [others]; false when there's none, or no page was laid out yet.
-     * Those of [others] without a cell yet (their page hasn't been laid out, or is being laid out this very frame,
-     * with two pages showing) get theirs first: the page's own tiles keep their spots, the newcomer takes what's left.
-     * A face claims only an empty page, and takes no cell; nothing claims a spot beside one.
-     */
     fun claim(
         item: HomeItem,
         others: List<HomeItem>,
@@ -215,7 +280,6 @@ class WidgetLayout(
         return true
     }
 
-    /** First spot where [item] fits at its size beside the placed [items]; null when the page is full. */
     private fun freeSpot(
         item: HomeItem,
         items: List<HomeItem>,
@@ -234,28 +298,26 @@ class WidgetLayout(
         return null
     }
 
-    /** Takes [name]'s cell, so its page places it afresh in its first free spot. */
-    fun clearCell(name: String) {
-        cells.remove(name)
+    fun clearCell(
+        name: String,
+        screen: Screen = this.screen,
+    ) {
+        cellsOf.getValue(screen).remove(name)
     }
 
-    /** Forgets everything about [name]: its cell and page. */
     fun remove(name: String) {
-        cells.remove(name)
-        pages.remove(name)
+        for (c in cellsOf.values) c.remove(name)
+        for (p in pagesOf.values) p.remove(name)
+        pageStamp++
         save()
     }
 
-    /** The home grid's cell width and height on screen and the gap between tiles, in pixels, as last laid out. */
     @Volatile var geometry: Triple<Float, Float, Int>? = null
 
-    /** A home page's width and height in pixels, as last laid out: what a face fills. */
     @Volatile var pageSize: Pair<Int, Int>? = null
 
-    /** Whether the home grid was last laid out on its side (landscape): a tile's columns run down the screen. */
     @Volatile var turned = false
 
-    /** A tile's size in pixels at [cells]; before the home grid was laid out, an estimate from the screen width. */
     fun tilePx(
         cells: Pair<Int, Int>,
         metrics: android.util.DisplayMetrics,
@@ -270,22 +332,21 @@ class WidgetLayout(
         return (across * cellW).toInt() - gap to (down * cellH).toInt() - gap
     }
 
-    /** A face's size in pixels; before home was laid out, an estimate: the screen less the status bar, strip and bar. */
     fun pagePx(metrics: android.util.DisplayMetrics) = pageSize ?: (metrics.widthPixels to (metrics.heightPixels * 0.8f).toInt())
 
     fun save() {
-        val json = JSONObject()
-        for ((name, c) in cells) json.put(name, JSONObject().put("x", c.x).put("y", c.y).put("w", c.w).put("h", c.h))
-        val data =
-            JSONObject()
-                .put("columns", columns)
-                .put("cells", json)
-                .put("pages", JSONObject(pages as Map<*, *>))
-        prefs.edit().putString(LAYOUT, Versioned.write(VERSION, data)).apply()
+        val data = JSONObject().put("columns", mainColumns)
+        for ((screen, c) in columnsBy) data.put("columns${suffix(screen)}", c.intValue)
+        for (screen in Screen.entries) {
+            val suffix = suffix(screen)
+            val json = JSONObject()
+            for ((name, c) in cellsOf.getValue(screen)) json.put(name, JSONObject().put("x", c.x).put("y", c.y).put("w", c.w).put("h", c.h))
+            data.put("cells$suffix", json).put("pages$suffix", JSONObject(pagesOf.getValue(screen) as Map<*, *>))
+        }
+        prefs.edit { putString(LAYOUT, Versioned.write(VERSION, data)) }
         onSave()
     }
 
-    /** Called after every save; [HomeStore] writes layout.toml then. */
     var onSave: () -> Unit = {}
 
     private companion object {

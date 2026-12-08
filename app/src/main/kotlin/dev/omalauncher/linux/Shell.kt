@@ -1,5 +1,7 @@
 package dev.omalauncher.linux
 
+import androidx.annotation.StringRes
+import dev.omalauncher.R
 import dev.omalauncher.widgets.lang.shQuote
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -10,10 +12,8 @@ import kotlinx.coroutines.withContext
 fun shellQuote(s: String) = shQuote(s)
 
 /**
- * Installs [packages] with a full sync, never a partial upgrade, then drops
- * the downloaded packages: storage on phones is tight. [refresh] re-downloads
- * the package databases even if pacman thinks they're current: mirrors lag
- * each other, and a database from one names versions another no longer has.
+ * [refresh] re-downloads the package databases even if pacman thinks they're current: mirrors lag each other, and a
+ * database from one names versions another no longer has.
  */
 fun pacmanInstall(
     packages: Collection<String>,
@@ -23,12 +23,11 @@ fun pacmanInstall(
 /** `pacman -Scc --noconfirm` answers its "remove all?" prompt with the default, No, so delete directly. */
 const val CLEAN_PACMAN_CACHE = "rm -rf /var/cache/pacman/pkg/*"
 
-/** Progress of a guest job started from the UI: installing an agent, a package, a widget's packages. */
 sealed interface JobState {
     data object Idle : JobState
 
     data class Working(
-        val action: String,
+        @StringRes val action: Int,
         val log: List<String>,
     ) : JobState
 
@@ -37,43 +36,110 @@ sealed interface JobState {
     ) : JobState
 }
 
-/** The last [max] lines of a command's output. Progress bars redraw with carriage returns; only their latest state is kept. */
+/**
+ * The last [max] lines of a command's output, with progress bars kept at their latest state. A terminal's
+ * bar redraws with carriage returns. Without a terminal, mise prints a whole new frame every few seconds: a
+ * bar line and an indented line per tool under it; each frame replaces the one before.
+ */
 class OutputTail(
-    private val max: Int = 12,
+    private val max: Int = 200,
 ) {
     private val lines = ArrayDeque<String>()
 
-    /** Adds [raw]; false if it was blank after dropping redrawn progress. */
+    private var dropped = 0
+
+    private var frame: IntRange? = null
+
+    private var inFrame = false
+
+    private var redrawing = false
+
     fun add(raw: String): Boolean {
-        val text = raw.substringAfterLast('\r').trim()
-        if (text.isEmpty()) return false
+        val redraw = raw.endsWith('\r')
+        val drawn = raw.trimEnd('\r').substringAfterLast('\r')
+        val text = drawn.trim()
+        if (text.isEmpty()) {
+            if (!redraw) redrawing = false
+            return false
+        }
+        if (redrawing) {
+            lines.removeLastOrNull()
+            frame = frame?.let { it.first..minOf(it.last, end - 1) }?.takeUnless { it.isEmpty() }
+        }
+        redrawing = redraw
+        when {
+            PROGRESS_BAR.containsMatchIn(text) -> {
+                frame?.let { removeRange(it) }
+                frame = end..end
+                inFrame = true
+            }
+            inFrame && drawn.first().isWhitespace() -> frame = frame?.let { it.first..end }
+            else -> inFrame = false
+        }
         lines.addLast(text)
-        while (lines.size > max) lines.removeFirst()
+        while (lines.size > max) {
+            lines.removeFirst()
+            dropped++
+        }
         return true
+    }
+
+    private val end get() = dropped + lines.size
+
+    private fun removeRange(range: IntRange) {
+        val from = (range.first - dropped).coerceAtLeast(0)
+        val to = (range.last - dropped).coerceAtMost(lines.size - 1)
+        for (i in to downTo from) lines.removeAt(i)
     }
 
     fun toList() = lines.toList()
 
-    fun clear() = lines.clear()
+    fun clear() {
+        lines.clear()
+        dropped = 0
+        frame = null
+        inFrame = false
+        redrawing = false
+    }
 
     override fun toString() = lines.joinToString("\n")
+
+    private companion object {
+        val PROGRESS_BAR = Regex("[░▒▓█▏▎▍▌▋▊▉━]{4,}")
+    }
 }
 
-/**
- * Runs [script] in the guest to completion, blocking, feeding each output
- * line to [onLine]. Returns the exit code; a command that can't start
- * throws.
- */
 fun Proot.run(
     script: String,
+    keepChildren: Boolean = false,
     onLine: (String) -> Unit = {},
 ): Int {
-    val process = process(script).start()
-    process.inputStream.bufferedReader().forEachLine(onLine)
+    val process = process(script, keepChildren).start()
+    process.inputStream.bufferedReader().use { forEachOutputLine(it, onLine) }
     return process.waitFor()
 }
 
-/** Like [run], reporting the tail of the output to [report] as it comes. Returns success and the tail. */
+internal fun forEachOutputLine(
+    reader: java.io.Reader,
+    onLine: (String) -> Unit,
+) {
+    val line = StringBuilder()
+    while (true) {
+        val c = reader.read()
+        if (c < 0) break
+        when (c.toChar()) {
+            '\n' -> onLine(line.toString())
+            '\r' -> onLine(line.append('\r').toString())
+            else -> {
+                line.append(c.toChar())
+                continue
+            }
+        }
+        line.clear()
+    }
+    if (line.isNotEmpty()) onLine(line.toString())
+}
+
 fun Proot.runJob(
     script: String,
     tail: OutputTail = OutputTail(),
@@ -88,22 +154,24 @@ fun Proot.runJob(
     return ok to tail
 }
 
-/**
- * Runs [script] as a job the UI shows: [publish] gets Working with the output
- * tail as it comes, then Idle or Failed. With [lock], it waits for it first
- * and shows "waiting" meanwhile. Returns success and the tail.
- */
 suspend fun Proot.trackedJob(
-    action: String,
+    @StringRes action: Int,
     script: String,
     lock: Mutex? = null,
     publish: (JobState) -> Unit,
 ): Pair<Boolean, OutputTail> {
-    if (lock != null) publish(JobState.Working("waiting", emptyList()))
+    if (lock != null) publish(JobState.Working(R.string.linux_job_waiting, emptyList()))
     val job: suspend () -> Pair<Boolean, OutputTail> = {
         withContext(Dispatchers.IO) {
             publish(JobState.Working(action, emptyList()))
-            runJob(script) { publish(JobState.Working(action, it)) }.also { (ok, tail) ->
+            val first = runJob(script) { publish(JobState.Working(action, it)) }
+            val result =
+                if (!first.first && Mirrors.downloadFailed(first.second.toList()) && Mirrors.rotate(rootfs, first.second.toList())) {
+                    runJob(script, first.second) { publish(JobState.Working(action, it)) }
+                } else {
+                    first
+                }
+            result.also { (ok, tail) ->
                 publish(if (ok) JobState.Idle else JobState.Failed(tail.toList()))
             }
         }

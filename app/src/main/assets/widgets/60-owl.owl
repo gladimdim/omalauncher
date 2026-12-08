@@ -1,5 +1,9 @@
 widget "owl" {
-  meta { owl: 3; description: "A pixel owl to look after. Tap to hatch it, feed it and pet it; it sleeps at night and dances to your music"; version: "1.0"; license: "MIT"; category: "fun" }
+  meta { owl: 27; description: "A pixel owl to look after. Tap to hatch it, feed it and pet it; it sleeps at night and dances to your music"; version: "1.4"; license: "MIT"; category: "fun" }
+  // Breathing, blinking and dancing step a few times a second: 10 is plenty. The rocking egg and the hop
+  // and flap after a tap are smooth motion, so 30 for those.
+  fps: time >= tapAt && time - tapAt < 3 ? 30 : !hatched ? (modes.saver ? 15 : 30) : modes.saver ? 5 : 10
+  source modes = android.modes
   page: 2
   order: 1
   size: 3x3
@@ -10,6 +14,87 @@ widget "owl" {
   // whether music is playing, and the phone's battery. Everything comes from
   // Android, so it works without Linux. A tap does whatever it needs most: hatch
   // the egg, feed it, or pet it.
+
+  // What it says under the owl, in the phone's language where it has a set; short: for a 2-column tile, which fits
+  // about 16 letters. ago takes minutes or hours as the unit's letter.
+  strings {
+    en {
+      eggShort: "tap to hatch"; egg: "an egg · tap to hatch"; hungryShort: "tap to feed"; hungry: "hungry · tap to feed"
+      music: "music"; minutes: n => "${n}m"; hours: n => "${n}h"
+      day: d => "day ${d}"; tiredShort: b => "tired · ${b}%"; tired: b => "tired · battery ${b}%"; fed: t => "fed ${t} ago"
+    }
+    id {
+      eggShort: "ketuk: tetaskan"; egg: "telur · ketuk: tetaskan"; hungryShort: "beri makan"; hungry: "lapar · ketuk: beri makan"
+      music: "musik"; minutes: n => "${n}m"; hours: n => "${n}j"
+      day: d => "hari ${d}"; tiredShort: b => "lelah · ${b}%"; tired: b => "lelah · baterai ${b}%"; fed: t => "makan ${t} lalu"
+    }
+    es {
+      eggShort: "toca y nacerá"; egg: "un huevo · toca para que nazca"; hungryShort: "dale de comer"; hungry: "con hambre · toca para alimentarlo"
+      music: "música"; minutes: n => "${n}m"; hours: n => "${n}h"
+      day: d => "día ${d}"; tiredShort: b => "cansado · ${b}%"; tired: b => "cansado · batería ${b}%"; fed: t => "comió hace ${t}"
+    }
+    pt {
+      eggShort: "toque e eclode"; egg: "um ovo · toque e ele eclode"; hungryShort: "dar comida"; hungry: "com fome · dar comida"
+      music: "música"; minutes: n => "${n}m"; hours: n => "${n}h"
+      day: d => "dia ${d}"; tiredShort: b => "cansada · ${b}%"; tired: b => "cansada · bateria ${b}%"; fed: t => "comeu há ${t}"
+    }
+    de {
+      eggShort: "ausbrüten"; egg: "ein ei · tippen zum schlüpfen"; hungryShort: "füttern"; hungry: "hungrig · tippen zum füttern"
+      music: "musik"; minutes: n => "${n}m"; hours: n => "${n}h"
+      day: d => "tag ${d}"; tiredShort: b => "müde · ${b}%"; tired: b => "müde · akku ${b}%"; fed: t => "gefüttert vor ${t}"
+    }
+    zh {
+      eggShort: "点按孵化"; egg: "一颗蛋 · 点按孵化"; hungryShort: "点按喂食"; hungry: "饿了 · 点按喂食"
+      music: "音乐"; minutes: n => "${n}分钟"; hours: n => "${n}小时"
+      day: d => "第 ${d} 天"; tiredShort: b => "累了 · ${b}%"; tired: b => "累了 · 电量 ${b}%"; fed: t => "${t}前喂过"
+    }
+    ru {
+      eggShort: "яйцо · нажмите"; egg: "яйцо · нажмите, и сова вылупится"; hungryShort: "покормить"; hungry: "голодная · нажмите, чтобы покормить"
+      music: "музыка"; minutes: n => "${n} мин"; hours: n => "${n} ч"
+      day: d => "день ${d}"; tiredShort: b => "устала · ${b}%"; tired: b => "устала · заряд ${b}%"; fed: t => "покормлена ${t} назад"
+    }
+    ja {
+      eggShort: "タップでふ化"; egg: "たまご · タップでふ化"; hungryShort: "タップでごはん"; hungry: "はらぺこ · タップでごはん"
+      music: "音楽"; minutes: n => "${n} 分"; hours: n => "${n} 時間"
+      day: d => "${d} 日目"; tiredShort: b => "へとへと · ${b}%"; tired: b => "へとへと · バッテリー ${b}%"; fed: t => "ごはんは ${t}前"
+    }
+    uk {
+      eggShort: "яйце · торкніться"; egg: "яйце · торкніться, і сова вилупиться"; hungryShort: "нагодувати"; hungry: "голодна · торкніться, щоб нагодувати"
+      music: "музика"; minutes: n => "${n} хв"; hours: n => "${n} год"
+      day: d => "день ${d}"; tiredShort: b => "втомилася · ${b}%"; tired: b => "втомилася · заряд ${b}%"; fed: t => "нагодована ${t} тому"
+    }
+    fr {
+      eggShort: "touche pour éclore"; egg: "un œuf · touche pour éclore"; hungryShort: "touche pour nourrir"; hungry: "j’ai faim · touche pour nourrir"
+      music: "musique"; minutes: n => "${n} min"; hours: n => "${n} h"
+      day: d => "jour ${d}"; tiredShort: b => "fatiguée · ${b} %"; tired: b => "fatiguée · batterie ${b} %"; fed: t => "nourrie il y a ${t}"
+    }
+    tr {
+      eggShort: "dokun, çıksın"; egg: "bir yumurta · dokun, yumurtadan çıksın"; hungryShort: "dokun, besle"; hungry: "acıktım · dokun, besle"
+      music: "müzik"; minutes: n => "${n} dk"; hours: n => "${n} sa"
+      day: d => "${d}. gün"; tiredShort: b => "yorgun · %${b}"; tired: b => "yorgun · pil %${b}"; fed: t => "${t} önce yedi"
+    }
+    it {
+      eggShort: "tocca per schiudere"; egg: "un uovo · tocca per farlo schiudere"; hungryShort: "tocca per nutrire"; hungry: "ho fame · tocca per nutrirmi"
+      music: "musica"; minutes: n => "${n} min"; hours: n => "${n} h"
+      day: d => "giorno ${d}"; tiredShort: b => "stanca · ${b}%"; tired: b => "stanca · batteria al ${b}%"; fed: t => "nutrita ${t} fa"
+    }
+    vi {
+      eggShort: "chạm để nở"; egg: "một quả trứng · chạm để nở"; hungryShort: "chạm để cho ăn"; hungry: "đói rồi · chạm để cho ăn"
+      music: "nhạc"; minutes: n => "${n} phút"; hours: n => "${n} giờ"
+      day: d => "ngày ${d}"; tiredShort: b => "mệt · ${b}%"; tired: b => "mệt · pin ${b}%"; fed: t => "đã ăn ${t} trước"
+    }
+    ar {
+      eggShort: "انقر لتفقس"; egg: "بيضة · انقر لتفقس"; hungryShort: "انقر لإطعامها"; hungry: "جائعة · انقر لإطعامها"
+      music: "موسيقى"; minutes: n => "${n} د"; hours: n => "${n} س"
+      day: d => "اليوم ${d}"; tiredShort: b => "متعبة · ${b}%"; tired: b => "متعبة · البطارية ${b}%"; fed: t => "أكلت قبل ${t}"
+    }
+    fa {
+      eggShort: "ضربه بزنید"; egg: "تخم · ضربه بزنید تا دربیاید"; hungryShort: "غذا بدهید"; hungry: "گرسنه · برای غذا ضربه بزنید"
+      music: "موسیقی"; minutes: n => "${n} دقیقه"; hours: n => "${n} ساعت"
+      day: d => "روز ${d}"; tiredShort: b => "خسته · ${b}%"; tired: b => "خسته · باتری ${b}%"; fed: t => "غذا: ${t} پیش"
+    }
+  }
+
   source now = clock every 1s
   source bat = android.battery
   source m = android.media
@@ -31,7 +116,7 @@ widget "owl" {
   let tired = bat != null && bat.level < 20 && !bat.charging
   let mood = !hatched ? "egg" : asleep ? "asleep" : hungry ? "hungry" : dancing ? "dancing" : tired ? "tired" : "content"
   let day = floor((now - born) / 86400) + 1
-  let ago = now - fed < 3600 ? "${max(floor((now - fed) / 60), 1)}m" : "${floor((now - fed) / 3600)}h"
+  let ago = now - fed < 3600 ? str.minutes(max(floor((now - fed) / 60), 1)) : str.hours(floor((now - fed) / 3600))
 
   // Sprites: one letter per art pixel, "." is empty, colored by a palette.
   let owlArt = [
@@ -259,18 +344,18 @@ widget "owl" {
       maxLines: 1
       // A 2-column tile fits about 16 letters.
       text: cols != null && cols < 3 ?
-        (mood == "egg" ? "tap to hatch"
-        : mood == "asleep" ? "zzz · day ${day}"
-        : mood == "hungry" ? "tap to feed"
-        : mood == "dancing" ? "♪ ${lower(m.title ?? "music")}"
-        : mood == "tired" ? "tired · ${bat.level}%"
-        : "day ${day} · ♥︎${pets}")
-        : mood == "egg" ? "an egg · tap to hatch"
-        : mood == "asleep" ? "zzz · day ${day}"
-        : mood == "hungry" ? "hungry · tap to feed"
-        : mood == "dancing" ? "♪ ${lower(m.title ?? "music")}"
-        : mood == "tired" ? "tired · battery ${bat.level}%"
-        : "day ${day} · fed ${ago} ago · ♥︎${pets}"
+        (mood == "egg" ? str.eggShort
+        : mood == "asleep" ? "zzz · ${str.day(day)}"
+        : mood == "hungry" ? str.hungryShort
+        : mood == "dancing" ? "♪ ${lower(m.title ?? str.music)}"
+        : mood == "tired" ? str.tiredShort(bat.level)
+        : "${str.day(day)} · ♥︎${pets}")
+        : mood == "egg" ? str.egg
+        : mood == "asleep" ? "zzz · ${str.day(day)}"
+        : mood == "hungry" ? str.hungry
+        : mood == "dancing" ? "♪ ${lower(m.title ?? str.music)}"
+        : mood == "tired" ? str.tired(bat.level)
+        : "${str.day(day)} · ${str.fed(ago)} · ♥︎${pets}"
     }
   }
 }
