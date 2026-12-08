@@ -1,5 +1,13 @@
 # SD Launcher changelog
 
+## 1.16.0 (122)
+
+Updated the launcher base from Omalauncher 1.6.0 to 1.18.0.
+
+- Install an app drawer or gesture panel from the store and share it by link or QR code.
+- Set a home-screen double tap to lock the phone or open a panel. App launch animations and wallpaper parallax are configurable.
+- On 64-bit ARM devices, use the built-in Linux terminal and optional on-device voice models. The APK also supports 32-bit ARM devices.
+
 ## 1.15.0 (121)
 
 Based on **Omalauncher 1.6.0** (adds **Hermes** agent support and proot hard-link fixes). Updates SUPER DESKTOP home pages and pinned terminal widgets to pair with **SUPER DESKTOP 2.1.0**:

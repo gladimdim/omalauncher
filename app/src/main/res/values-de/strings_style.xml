@@ -73,6 +73,14 @@
     <string name="style_keybar_gone">%1$s fehlt, also gibt\'s die standardtasten</string>
     <string name="style_keybar_restore_title">zurück zu den standardtasten?</string>
     <string name="style_keybar_restore_message">Deine keybar.owl wird durch die vom Launcher ersetzt.</string>
+    <string name="style_strip">app-leiste</string>
+    <string name="style_strip_removed">entfernt</string>
+    <string name="style_strip_stock">standard</string>
+    <string name="style_strip_edited">bearbeitet</string>
+    <string name="style_strip_back_to_stock">zurück zum standard</string>
+    <string name="style_strip_gone">%1$s fehlt, also gibt\'s die standardleiste</string>
+    <string name="style_strip_restore_title">zurück zur standardleiste?</string>
+    <string name="style_strip_restore_message">Deine strip.owl wird durch die vom Launcher ersetzt.</string>
     <string name="style_replace">ersetzen</string>
 
     <string name="style_browse">durchsuchen</string>
@@ -100,6 +108,10 @@
     <string name="style_terminal_hint">für ab jetzt geöffnete terminals · mehr mit pacman, z. b. ttf-cascadia-code</string>
     <string name="style_keyboard_suggestions">tastaturvorschläge</string>
     <string name="style_keyboard_suggestions_hint">vorschläge, wischen und diktieren; text kommt wortweise im terminal an · ab dem nächsten öffnen der tastatur</string>
+    <string name="style_keyboard_button">tastaturknopf</string>
+    <string name="style_keyboard_button_hint">das ⌨ in der ecke von terminals und Linux-apps · ohne es öffnet ein tipp auf die zeile mit dem cursor die tastatur</string>
+    <string name="style_terminal_opens_in">öffnet in</string>
+    <string name="style_terminal_built_in_hint">omaterminal: das eigene terminal von Omalauncher, mit der tastatur des handys wie in jeder app · für ab jetzt geöffnete terminals</string>
     <plurals name="style_terminal_size">
         <item quantity="one">%1$s pt · %2$d spalte im hochformat</item>
         <item quantity="other">%1$s pt · %2$d spalten im hochformat</item>
@@ -127,16 +139,26 @@
     <string name="gestures_title">gesten</string>
     <string name="gestures_swipe_up">nach oben wischen</string>
     <string name="gestures_swipe_down">nach unten wischen</string>
+    <string name="gestures_double_tap">doppeltippen</string>
+    <string name="gestures_lock">bildschirm sperren</string>
     <string name="gestures_nothing">nichts</string>
     <string name="gestures_has_errors">%1$s (hat fehler)</string>
     <string name="gestures_missing">%1$s (fehlt)</string>
     <string name="gestures_edit">bearbeiten</string>
+    <string name="gestures_lock_allow">einschalten</string>
+    <string name="gestures_lock_settings">einstellungen</string>
+    <string name="gestures_lock_on">die bildschirmsperre ist an</string>
+    <string name="gestures_lock_off">die bildschirmsperre ist aus</string>
+    <string name="gestures_lock_why">android lässt einen launcher den bildschirm nur über eine bedienungshilfe sperren. die von omalauncher bekommt keine ereignisse und liest nichts auf dem bildschirm: sie sperrt nur. schalte sie in der liste ein, die sich öffnet</string>
+    <string name="gestures_lock_restricted">wenn android sagt, es sei eine eingeschränkte einstellung: app-info › ⋮ › eingeschränkte einstellungen zulassen, dann einschalten</string>
     <string name="gestures_hint">panels sind owl-dateien, die app-übersicht auch: bearbeite sie wie widgets oder lass deinen agenten eins bauen, übers menü des startbildschirms. ist nach oben wischen frei, öffnet ein tipp auf die leiste trotzdem die app-übersicht</string>
     <string name="gestures_stock_drawer">die standard-app-übersicht</string>
     <string name="gestures_drawer_shows">die app-übersicht zeigt %1$s</string>
     <string name="gestures_swipe_down_nothing">nach unten wischen öffnet nichts</string>
+    <string name="gestures_double_tap_nothing">doppeltippen tut nichts</string>
     <string name="gestures_until_fixed">%1$s, bis der fehler behoben ist: %2$s</string>
     <string name="gestures_keybar_until_fixed">die terminal-tastenleiste ist die standardleiste, bis der fehler behoben ist: %1$s</string>
+    <string name="gestures_strip_until_fixed">die app-leiste ist die standardleiste, bis der fehler behoben ist: %1$s</string>
 
     <string name="agents_title">coding-agenten</string>
     <string name="agents_intro">Installiert wie bei Omarchy, die meisten mit mise. Anmeldungen öffnen sich im Browser; füge Schlüssel über die Zwischenablage der Tastatur ein.</string>
@@ -144,4 +166,8 @@
     <string name="agents_remove">deinstallieren</string>
     <string name="agents_still_running">%1$s läuft noch: schließ es und deinstalliere es dann noch mal</string>
     <string name="agents_install">installieren</string>
+    <string name="style_parallax">hintergrund-parallaxe</string>
+    <string name="gestures_store">mehr panels im store</string>
+    <string name="style_app_animation">animation beim app-start</string>
+    <string name="gestures_share">teilen</string>
 </resources>

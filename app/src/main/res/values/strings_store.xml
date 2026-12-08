@@ -3,9 +3,13 @@
      with you (ui/SharedWidgetScreen.kt), adding an app's shortcut (ui/PinShortcutDialog.kt) and the community themes
      (ui/ThemeCatalogScreen.kt). -->
 <resources>
-    <string name="store_title">store</string>
+    <!-- The store's two titles, the widgets' and the apps'; a button in the header switches between them. -->
+    <string name="store_widgets_title">widget store</string>
+    <string name="store_apps_title">app store</string>
+    <!-- Over the apps store's row of picked apps, above the list of every app. -->
+    <string name="store_featured">featured</string>
 
-    <!-- What the store holds, one of; the toggle in the store's header, and the %s in the store's sentences below. -->
+    <!-- What the store holds, one of; the button to the other store in the header, and the %s in the store's sentences below. -->
     <string name="store_kind_widgets">widgets</string>
     <string name="store_kind_faces">full-screen widgets</string>
     <string name="store_kind_apps">apps</string>
@@ -24,6 +28,9 @@
     <string name="store_pick_app">pick an app to see what it installs and runs</string>
     <string name="store_pick_panel">pick a panel to see what it installs and runs</string>
     <string name="store_pick_keybar">pick a keybar to see what it installs and runs</string>
+    <string name="store_kind_strips">strips</string>
+    <string name="store_kind_strip">strip</string>
+    <string name="store_pick_strip">pick a strip to see what it installs and runs</string>
 
     <!-- %1$d is how many there are, %2$s what they are, like "widgets". -->
     <string name="store_search">search %1$d %2$s</string>
@@ -74,6 +81,13 @@
 
     <!-- An entry's page. %1$d is the version of the widget language it needs. -->
     <string name="store_needs_newer_detail">needs a newer launcher (owl %1$d); update the launcher to install it</string>
+    <string name="store_ai_rating">AI rating</string>
+    <string name="store_ai_rating_how">Not reviews from people. Each AI model below was shown this one side by side with others from the store, many times over, and asked each time which looks more polished and which one you\'d rather keep using. Those picks rank the whole store, and the stars are the average of their ratings.</string>
+    <string name="store_ai_rating_close">close</string>
+    <string name="store_ai_rating_by">ranked by</string>
+    <string name="store_rating_claude">Claude</string>
+    <string name="store_rating_grok">Grok</string>
+    <string name="store_ai_stars">AI rating: %1$s of 5 stars</string>
     <string name="store_may_have_changes">it may have your changes, and updating replaces them</string>
     <string name="store_you_changed">you changed it, and updating replaces your changes</string>
     <!-- %1$s is the installed version, %2$s the new one. -->
@@ -157,13 +171,22 @@
     <string name="store_share_get_code">get QR code</string>
     <string name="store_something_wrong">something went wrong</string>
     <!-- %1$s is the site, like "dpaste.com"; %2$d how many days it keeps it. -->
-    <string name="store_share_uploads">uploads it, public, to %1$s for %2$d days</string>
-    <string name="store_share_send_link">Or send the link: permanent, the whole widget is in it.</string>
+    <plurals name="store_share_uploads">
+        <item quantity="one">uploads it, public, to %1$s for %2$d day</item>
+        <item quantity="other">uploads it, public, to %1$s for %2$d days</item>
+    </plurals>
+    <string name="store_share_send_link">Or send the link: permanent, the whole file is in it.</string>
     <string name="store_share_too_big_link">Too big to send as a link: the QR code is the way to share it.</string>
     <!-- %1$s is the site, like "dpaste.com"; %2$d how many days it keeps it. -->
-    <string name="store_share_pasted_permanent">Links to %1$s, gone in %2$d days. The link below is permanent.</string>
-    <string name="store_share_pasted">Links to %1$s, gone in %2$d days.</string>
-    <string name="store_share_permanent">Permanent: the whole widget is in the image.</string>
+    <plurals name="store_share_pasted_permanent">
+        <item quantity="one">Links to %1$s, gone in %2$d day. The link below is permanent.</item>
+        <item quantity="other">Links to %1$s, gone in %2$d days. The link below is permanent.</item>
+    </plurals>
+    <plurals name="store_share_pasted">
+        <item quantity="one">Links to %1$s, gone in %2$d day.</item>
+        <item quantity="other">Links to %1$s, gone in %2$d days.</item>
+    </plurals>
+    <string name="store_share_permanent">Permanent: the whole file is in the image.</string>
     <string name="store_share_code">share QR code</string>
     <string name="store_share_link">share link</string>
     <string name="store_copied">copied</string>
@@ -196,11 +219,27 @@
 
     <!-- The community themes listed on omarchy.org/themes. -->
     <string name="store_theme_title">community themes</string>
-    <string name="store_theme_search">search %1$d themes</string>
+    <plurals name="store_theme_search">
+        <item quantity="one">search %1$d theme</item>
+        <item quantity="other">search %1$d themes</item>
+    </plurals>
     <string name="store_theme_header">made by the community, listed on omarchy.org/themes · installed from GitHub</string>
+    <!-- The sort chips; dates and stars come from GitHub. -->
+    <string name="store_theme_sort">sort</string>
+    <string name="store_theme_sort_listed">listed</string>
+    <string name="store_theme_sort_newest">newest</string>
+    <string name="store_theme_sort_rating">rating</string>
     <string name="store_theme_in_use">✓ in use</string>
-    <!-- %1$s is the theme's name. -->
-    <string name="store_theme_install_confirm">install %1$s?</string>
+    <!-- Under a theme's screenshot, with its colors: whether it is a light or a dark theme, how many wallpapers it has, and its download size. -->
+    <string name="store_theme_light">light</string>
+    <string name="store_theme_dark">dark</string>
+    <plurals name="store_theme_wallpapers">
+        <item quantity="one">%d wallpaper</item>
+        <item quantity="other">%d wallpapers</item>
+    </plurals>
+    <!-- Buttons under a theme's screenshot: use the installed theme, or open its repo. -->
+    <string name="store_theme_use">use</string>
+    <string name="store_theme_github">GitHub</string>
     <!-- %1$s is where it comes from, like "github.com/owner/repo". -->
     <string name="store_theme_install_message">From %1$s. Linux gets its colors and wallpapers, not its scripts or terminal configs.</string>
     <!-- %2$s is the name of the user's own theme it replaces. -->
@@ -218,4 +257,10 @@
     <string name="store_theme_not_on_github">%1$s isn\'t on GitHub</string>
     <string name="store_theme_no_colors">it has no colors.toml or alacritty.toml</string>
     <string name="store_theme_cant_move">can\'t move the theme into place</string>
+    <string name="store_panels_title">panel store</string>
+    <string name="store_panel_gesture_title">open %1$s with</string>
+    <string name="store_panel_instead">instead of %1$s</string>
+    <string name="store_panel_not_now">not now</string>
+    <string name="store_panel_on">✓ opens with %1$s</string>
+    <string name="store_panel_pick">pick a gesture</string>
 </resources>

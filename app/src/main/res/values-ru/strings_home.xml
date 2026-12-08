@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_edit">изменить</string>
+    <string name="home_edit_by_voice">изменить голосом</string>
     <string name="home_share">поделиться</string>
     <string name="home_remove">убрать</string>
 
@@ -44,6 +45,8 @@
     <string name="home_fix_with_agent">исправить с помощью агента</string>
     <string name="home_widget_needs_linux">нужен Linux</string>
     <string name="home_widget_needs_linux_text">выполняет команды в Arch Linux, который ставится по желанию</string>
+    <string name="home_widget_linux_stopped">Linux остановлен</string>
+    <string name="home_start_linux">запустить</string>
 
     <string name="home_terminal_starting">запуск…</string>
     <string name="home_terminal_exited">завершён · нажмите, чтобы перезапустить</string>
@@ -66,14 +69,11 @@
     <string name="home_settings">настройки</string>
 
     <string name="home_linux_window">Linux</string>
-
-    <string name="drawer_action_pin">добавить на главный экран</string>
-    <string name="drawer_action_info">о приложении</string>
-    <string name="drawer_action_uninstall">удалить</string>
     <string name="home_news_close">закрыть</string>
     <string name="home_news_off">больше не показывать новости</string>
     <string name="home_news_days">дн</string>
     <string name="home_news_hours">ч</string>
     <string name="home_news_minutes">мин</string>
     <string name="home_news_seconds">сек</string>
+    <string name="home_clear_text">очистить</string>
 </resources>

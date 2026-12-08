@@ -58,11 +58,6 @@ import dev.omalauncher.ui.card
 import dev.omalauncher.ui.passesKeys
 import dev.omalauncher.ui.takesPassedKeys
 
-/**
- * Everything about the optional Linux system in one place: what it adds and
- * an install button, the install's progress, or, once installed, its size
- * and a way to remove it. Every feature that needs Linux opens this.
- */
 @Composable
 fun LinuxScreen(
     runtime: Runtime,
@@ -83,10 +78,8 @@ fun LinuxScreen(
 }
 
 /**
- * Starts the Linux install and asks (Android 13+) to post notifications: the foreground
- * service's notification shows the install's progress and that Linux is running.
- * The install doesn't wait for the answer, which may never come back: on the welcome
- * screen, becoming the home app moves home to a new task, away from the dialog.
+ * Android 13+ asks to post notifications. Its answer may never come back: on the welcome screen, becoming the home app
+ * moves home to a new task, away from the dialog.
  */
 @Composable
 fun rememberLinuxInstall(runtime: Runtime): (List<String>) -> Unit {
@@ -117,7 +110,6 @@ private fun InstallOffer(runtime: Runtime) {
         BasicText(stringResource(R.string.linux_unsupported), style = Mono.copy(color = Palette.accent, fontSize = TextSize.Small))
         return
     }
-    // Above the agent list, so it's in reach without scrolling.
     PrimaryButton(if (picked.isEmpty()) stringResource(R.string.linux_install) else pluralStringResource(R.plurals.linux_install_with_agents, picked.size, picked.size), Modifier.takesPassedKeys().passesKeys()) {
         install(picked)
     }
@@ -142,14 +134,15 @@ private fun Installed(runtime: Runtime) {
             )
         }
     }
-    if (runtime.gpu.supported) {
+    Spacer(Modifier.height(8.dp))
+    RunningRow(runtime)
+    if (runtime.gpu.supported && !runtime.linuxStopped) {
         Spacer(Modifier.height(8.dp))
         GpuRow(runtime)
     }
     Spacer(Modifier.height(8.dp))
     CpuPinningRow(runtime)
     Spacer(Modifier.height(16.dp))
-    // Keys go between remove linux and its cancel as they swap, and wait out the removal for the install it ends with.
     val ask = remember { FocusRequester() }
     val cancel = remember { FocusRequester() }
     if (!confirm) {
@@ -172,7 +165,50 @@ private fun Installed(runtime: Runtime) {
     }
 }
 
-/** Opt-in GPU acceleration for Linux apps; see [dev.omalauncher.linux.Gpu]. */
+@Composable
+private fun RunningRow(runtime: Runtime) {
+    val stopped = runtime.linuxStopped
+    val running = runtime.linuxRunning
+    var asked by remember { mutableStateOf(false) }
+    val confirm = asked && running && !stopped
+    Column(Modifier.card(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                BasicText(stringResource(R.string.linux_session_title), style = Mono.copy(fontSize = TextSize.Item))
+                val status =
+                    when {
+                        stopped -> R.string.linux_session_stopped
+                        running -> R.string.linux_session_running
+                        else -> R.string.linux_session_starting
+                    }
+                BasicText(
+                    stringResource(status),
+                    style = Mono.copy(color = if (running) Palette.green else Palette.muted, fontSize = TextSize.Small),
+                )
+            }
+            val passed = Modifier.takesPassedKeys().passesKeys()
+            when {
+                stopped -> BracketAction(stringResource(R.string.linux_start), Palette.accent, passed, runtime::startLinux)
+                running && !confirm -> BracketAction(stringResource(R.string.linux_stop), Palette.red, passed) { asked = true }
+            }
+        }
+        if (confirm) {
+            BasicText(stringResource(R.string.linux_stop_ask), style = Mono.copy(color = Palette.red))
+            BasicText(
+                stringResource(R.string.linux_stop_body),
+                style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),
+            )
+            Row {
+                BracketAction(stringResource(R.string.linux_stop_confirm), Palette.red, Modifier.takesPassedKeys().passesKeys()) {
+                    asked = false
+                    runtime.stopLinux()
+                }
+                BracketAction(stringResource(R.string.linux_cancel), Palette.muted, Modifier.passesKeys()) { asked = false }
+            }
+        }
+    }
+}
+
 @Composable
 private fun GpuRow(runtime: Runtime) {
     val gpu = runtime.gpu
@@ -195,7 +231,6 @@ private fun GpuRow(runtime: Runtime) {
                     style = Mono.copy(color = if (gpu.active) Palette.green else Palette.muted, fontSize = TextSize.Small),
                 )
             }
-            // Keys on one wait out its job, for the one it ends with.
             val passed = Modifier.takesPassedKeys().passesKeys()
             when {
                 state is JobState.Working -> {}
@@ -210,7 +245,6 @@ private fun GpuRow(runtime: Runtime) {
     }
 }
 
-/** The switch for proot's CPU pinning; see [dev.omalauncher.linux.Proot.cpuPinning]. */
 @Composable
 private fun CpuPinningRow(runtime: Runtime) {
     val proot = runtime.proot
@@ -232,7 +266,7 @@ private fun CpuPinningRow(runtime: Runtime) {
     }
 }
 
-/** Bytes in [dir], without following symlinks (the rootfs is full of absolute guest links). */
+/** The rootfs is full of absolute guest links. */
 private fun diskUsage(dir: File): Long {
     var total = 0L
     runCatching {

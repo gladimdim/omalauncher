@@ -121,7 +121,7 @@ window opens as its own Android task, with its own card in Recents.
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/04.png" width="24%" alt="Screenshot">
 </p>
 
-- **Themes**: all 22 Omarchy themes, with their wallpapers, applied to the
+- **Themes**: all 23 Omarchy themes, with their wallpapers, applied to the
   launcher and to the Linux apps, plus the community themes from
   [omarchy.org/themes](https://omarchy.org/themes/), or your own in
   `~/.config/omarchy/themes`
@@ -165,9 +165,11 @@ omalauncher airpods anc       # the connected AirPods: read them, or change a mo
 omalauncher notify "build done" "all tests passed"
 omalauncher share report.pdf  # Android's share sheet, for you to pick an app
 omalauncher folders           # the phone folders you let Linux reach
+omalauncher ls Camera         # what's in one
 omalauncher get Camera/IMG_1.jpg .          # copy from one into Linux
 omalauncher put report.pdf Documents        # and back
 omalauncher pick              # Android's file picker; what you pick is copied to ~/Downloads
+omalauncher devices          # the other phones and Omarchy computers that sync with this one
 omalauncher version           # the launcher's version and the commands it has
 ```
 
@@ -189,6 +191,11 @@ picker. Files shows them under "phone folders", where you can open, copy, move,
 rename and delete files and copy them to and from Linux; agents reach them
 through the `omalauncher` commands above. Android keeps the access until you
 remove the folder there.
+
+Files also get into Linux from Android's share sheet: while Linux is installed,
+other apps' share sheets list **Linux**, and what you share there is saved in
+Linux's `~/Downloads`, where `omalauncher pick` saves what you pick. A link or
+text becomes a small `shared-<date>-<time>.txt` file.
 
 Touch input in Linux windows: tap is a left click, long press is a right
 click, drag scrolls; apps with touch support (foot, GTK) get real touch.
@@ -219,7 +226,8 @@ itself, so Omarchy's Super+Space and Super+Enter can't be used.
 ## Building
 
 ```sh
-./scripts/fetch-proot.sh          # Termux's proot -> app/src/main/jniLibs (needs bsdtar)
+./scripts/fetch-proot.sh          # Termux's proot, built with patches/proot -> app/src/main/jniLibs (needs bsdtar, python3)
+JAVA_HOME=<JDK 17> ./scripts/fetch-sherpa.sh  # sherpa-onnx, voice's speech recognition -> app/libs (needs unzip)
 ./gradlew :app:installFossDebug
 # optional: skip the 830 MB download on the device
 adb push ArchLinuxARM-aarch64-latest.tar.gz /sdcard/Android/data/dev.omalauncher/files/
@@ -253,9 +261,10 @@ In debug builds you can launch guest commands with
 MIT, see [LICENSE](LICENSE), for Omalauncher's own code and artwork. The
 coding agents' logos, the symbol font and Omarchy's theme colors are not
 covered; [THIRD_PARTY.md](THIRD_PARTY.md) lists them with their sources and
-licenses. The app also ships proot, talloc and libandroid-shmem (GPL-2.0,
-LGPL-3.0 and BSD-3-Clause, prebuilt by Termux), listed in the app under
-settings › licenses.
+licenses. The app also ships proot (GPL-2.0, built from Termux's source with
+`patches/proot`), talloc and libandroid-shmem (LGPL-3.0 and BSD-3-Clause,
+built from source the way Termux builds them) and libghostty-vt (MIT) with what it builds in, listed in
+the app under settings › licenses.
 
 Omalauncher is an independent project and is not affiliated with or endorsed
 by Omarchy, Arch Linux, or the makers of the coding agents it installs.

@@ -1,39 +1,34 @@
 package dev.omalauncher.voice
 
+import dev.omalauncher.linux.Proot
 import dev.omalauncher.linux.shellQuote
 import dev.omalauncher.widgets.WidgetEngine
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** What an agent did, read from its output by an [AgentLink]. */
 sealed interface LinkEvent {
-    /** Its session, to continue the conversation later. */
     data class Session(
         val id: String,
     ) : LinkEvent
 
-    /** Ready for prompts. */
     data object Ready : LinkEvent
 
-    /** The session asked to continue is gone; a new one was started instead. */
     data object ResumeFailed : LinkEvent
 
-    /** More of its reply, as it's written. */
     data class Text(
         val text: String,
     ) : LinkEvent
 
-    /** It started using a tool; what for comes with the [Step]. */
+    data object Thinking : LinkEvent
+
     data object Working : LinkEvent
 
-    /** A tool call ([sub] when a subtask made it), with the pictures it reads. */
     data class Step(
         val act: Act,
         val images: List<String> = emptyList(),
         val sub: Boolean = false,
     ) : LinkEvent
 
-    /** It asks before using a tool: [id] goes back in [AgentLink.answer]. [key] is what "always" allows. */
     data class Ask(
         val id: String,
         val act: Act,
@@ -41,46 +36,38 @@ sealed interface LinkEvent {
         val key: String,
     ) : LinkEvent
 
-    /** A prompt is answered: [error] when it failed (empty when it didn't say why), [cancelled] when it was stopped. */
+    data class Question(
+        val id: String,
+        val question: String,
+        val choices: List<String>,
+    ) : LinkEvent
+
     data class Done(
         val error: String? = null,
         val cancelled: Boolean = false,
     ) : LinkEvent
 
-    /** It retries after [error], like a network error. */
     data class Retrying(
         val error: String,
     ) : LinkEvent
 
-    /** It can't go on: not signed in, no session; [message] is its own, empty when it gave none. */
     data class Failed(
         val message: String,
     ) : LinkEvent
 }
 
-/**
- * One agent CLI kept running for a spoken conversation: the command that starts it, what to write for a prompt,
- * a stop or an answer, and the [LinkEvent]s its output means. No process or threads here: lines come in
- * through [read] and replies go out through [write], so a link is tested with recorded output.
- */
 abstract class AgentLink(
     protected val write: (String) -> Unit,
 ) {
-    /** The guest shell command that starts it, continuing [resume] when it's given. */
     abstract fun command(resume: String?): String
 
-    /** Writes what it needs before the first prompt; what that means already, like being ready. */
     open fun open(resume: String?): List<LinkEvent> = emptyList()
 
     abstract fun prompt(text: String)
 
-    /** Stops the turn in progress, and any prompts waiting behind it. */
     abstract fun cancel()
 
-    /**
-     * Answers [LinkEvent.Ask] [id]. [instead] is what the user said to do instead of a refused tool; true when
-     * the agent got it with the refusal, false when it has to be sent as the next prompt.
-     */
+    /** True when the agent got [instead] with the refusal, false when it has to be sent as the next prompt. */
     abstract fun answer(
         id: String,
         allow: Boolean,
@@ -88,16 +75,18 @@ abstract class AgentLink(
         instead: String?,
     ): Boolean
 
+    open fun answerQuestion(
+        id: String,
+        answer: String?,
+    ) {}
+
     abstract fun read(line: String): List<LinkEvent>
 
-    /** A prompt sent mid-turn may be folded into the turn, with no [LinkEvent.Done] of its own. */
     open val foldsPrompts = false
 
-    /** Whether [VOICE_PROMPT] stays with the agent as its instructions, rather than coming once with the first prompt. */
     open val instructed = false
 }
 
-/** How the agent is told it's in a spoken conversation. */
 const val VOICE_PROMPT =
     "You are talking with the user through a voice interface on their phone: what they say reaches you as " +
         "speech-to-text, which can mishear words, and your replies are read aloud by text-to-speech, so every word " +
@@ -109,12 +98,9 @@ const val VOICE_PROMPT =
         "and at the end say the outcome in a sentence or two, not everything you did. Names are what speech-to-text " +
         "gets wrong most: the launcher you run in, and its command `omalauncher` (`omalauncher --help`), often come " +
         "as \"all my launcher\", \"home alarm show\" or the like. Take what they most likely meant and go ahead; ask " +
-        "only when it could be quite different things, rather than searching for words that were misheard."
+        "only when it could be quite different things, rather than searching for words that were misheard. When " +
+        "the user turns down something you asked to do, don't do it another way: say what you'd do instead or ask."
 
-/** Where agents work in Linux, unless one needs a folder of its own. */
-const val GUEST_HOME = "/root"
-
-/** The agents that can talk, by bin, with the link that talks to each. */
 val VOICE_LINKS: Map<String, (write: (String) -> Unit) -> AgentLink> =
     mapOf(
         "claude" to ::ClaudeLink,
@@ -122,7 +108,7 @@ val VOICE_LINKS: Map<String, (write: (String) -> Unit) -> AgentLink> =
         "grok" to { w -> AcpLink(w, "grok agent stdio") },
         // OpenCode snapshots its folder with git before every turn, and all of home took minutes before its first
         // word; the widgets are what voice is mostly for.
-        "opencode" to { w -> AcpLink(w, "opencode acp", "$GUEST_HOME/${WidgetEngine.GUEST_DIR}") },
+        "opencode" to { w -> AcpLink(w, "opencode acp", "${Proot.GUEST_HOME}/${WidgetEngine.GUEST_DIR}") },
         "copilot" to { w -> AcpLink(w, "copilot --acp") },
         "kimi" to { w -> AcpLink(w, "kimi acp") },
         "cursor-agent" to { w -> AcpLink(w, "cursor-agent acp") },
@@ -132,7 +118,7 @@ val VOICE_LINKS: Map<String, (write: (String) -> Unit) -> AgentLink> =
         // Kiro can't load a session, so a conversation picked up later starts a new one.
         "kiro-cli" to { w -> AcpLink(w, "kiro-cli acp") },
         // Kilo is OpenCode underneath, with its snapshots: the widgets, as for OpenCode.
-        "kilo" to { w -> AcpLink(w, "kilo acp", "$GUEST_HOME/${WidgetEngine.GUEST_DIR}") },
+        "kilo" to { w -> AcpLink(w, "kilo acp", "${Proot.GUEST_HOME}/${WidgetEngine.GUEST_DIR}") },
         "devin" to { w -> AcpLink(w, "devin acp") },
         "commandcode" to { w -> AcpLink(w, "commandcode acp") },
         "agy" to { w -> AcpLink(w, "agy acp") },
@@ -162,7 +148,7 @@ class ClaudeLink(
         session = resume
         // As the Agent SDK opens a session.
         send(json("type" to "control_request", "request_id" to "init", "request" to json("subtype" to "initialize")))
-        // It says nothing until the first prompt; it's ready once it runs.
+        // Claude Code says nothing until the first prompt.
         return listOf(LinkEvent.Ready)
     }
 
@@ -209,7 +195,10 @@ class ClaudeLink(
                 val e = ev.optJSONObject("event") ?: return out
                 when (e.optString("type")) {
                     "content_block_delta" ->
-                        e.optJSONObject("delta")?.takeIf { it.optString("type") == "text_delta" }?.let { out += LinkEvent.Text(it.optString("text")) }
+                        when (e.optJSONObject("delta")?.optString("type")) {
+                            "text_delta" -> out += LinkEvent.Text(e.getJSONObject("delta").optString("text"))
+                            "thinking_delta" -> out += LinkEvent.Thinking
+                        }
                     "content_block_start" ->
                         if (e.optJSONObject("content_block")?.optString("type") == "tool_use") out += LinkEvent.Working
                 }
@@ -248,11 +237,7 @@ class ClaudeLink(
     }
 }
 
-/**
- * An agent spoken to in JSON-RPC on stdio, a request's answer coming to the callback that sent it, and its prompts
- * one at a time: a later one waits for the one in flight, and none goes before it's ready. [jsonrpc] is whether
- * messages carry the "jsonrpc" field (Codex leaves it out).
- */
+/** [jsonrpc]: whether messages carry the "jsonrpc" field (Codex leaves it out). */
 abstract class RpcLink(
     write: (String) -> Unit,
     private val jsonrpc: Boolean,
@@ -263,10 +248,8 @@ abstract class RpcLink(
     private var inFlight = false
     private val queue = ArrayDeque<String>()
 
-    /** Starts a turn with [text]; it's in flight until [finished]. */
     protected abstract fun startTurn(text: String)
 
-    /** What a request or notification of its own means; null for one it doesn't know, refused when it's a request. */
     protected abstract fun handle(
         method: String,
         id: Any?,
@@ -278,21 +261,18 @@ abstract class RpcLink(
         next()
     }
 
-    /** Takes prompts from now on, the first waiting one now. */
     protected fun becomeReady(): List<LinkEvent> {
         ready = true
         next()
         return listOf(LinkEvent.Ready)
     }
 
-    /** The turn in flight ended with [done]; the next waiting prompt goes. */
     protected fun finished(done: LinkEvent.Done): List<LinkEvent> {
         inFlight = false
         next()
         return listOf(done)
     }
 
-    /** Drops the prompts waiting, as for a stop. */
     protected fun dropQueued() = queue.clear()
 
     private fun next() {
@@ -304,7 +284,6 @@ abstract class RpcLink(
     final override fun read(line: String): List<LinkEvent> {
         val ev = runCatching { JSONObject(line) }.getOrNull() ?: return emptyList()
         val method = ev.optString("method")
-        // An answer to one of ours.
         if (method.isEmpty() && ev.has("id")) {
             val then = calls.remove(ev.optInt("id")) ?: return emptyList()
             return then(ev.optJSONObject("result"), ev.optJSONObject("error"))
@@ -339,22 +318,22 @@ abstract class RpcLink(
 }
 
 /**
- * An agent over ACP, the Agent Client Protocol: JSON-RPC on stdio. One session; prompts go one at a time, a
- * later one waiting for the one in flight. session/update notifications carry the reply and tool calls,
- * session/request_permission asks before a tool, session/load continues a conversation (its replay of the old
- * one isn't shown). ACP has no system prompt, so the first prompt of a conversation says how to talk.
+ * ACP, the Agent Client Protocol: JSON-RPC on stdio. session/update notifications carry the reply and tool calls,
+ * session/request_permission asks before a tool, elicitation/create asks the user a question (Hermes's clarify
+ * tool), session/load continues a conversation. ACP has no system prompt.
  */
 class AcpLink(
     write: (String) -> Unit,
-    /** The guest command that serves ACP on stdio, such as `grok agent stdio` or `kimi acp`. */
     private val serve: String,
-    /** Where its sessions work. */
-    private val cwd: String = GUEST_HOME,
+    private val cwd: String = Proot.GUEST_HOME,
 ) : RpcLink(write, jsonrpc = true) {
     private var session: String? = null
     private var loading = false
     private var primed = false
     private val asked = HashMap<String, Pair<Any, JSONArray>>()
+
+    /** Questions waiting for an answer: the request, the form's one field, and whether it takes a list. */
+    private val questions = HashMap<String, Triple<Any, String, Boolean>>()
 
     override fun command(resume: String?) = "exec $serve"
 
@@ -362,7 +341,9 @@ class AcpLink(
         session = resume
         primed = resume != null
         val fs = json("readTextFile" to false, "writeTextFile" to false)
-        call("initialize", json("protocolVersion" to 1, "clientCapabilities" to json("fs" to fs, "terminal" to false))) { _, error ->
+        // Forms, for questions: without them Hermes asks as a permission request, its choices as "allow" options.
+        val capabilities = json("fs" to fs, "terminal" to false, "elicitation" to json("form" to JSONObject()))
+        call("initialize", json("protocolVersion" to 1, "clientCapabilities" to capabilities)) { _, error ->
             if (error != null) return@call listOf(LinkEvent.Failed(reason(error)))
             val id = session
             if (id != null) {
@@ -429,6 +410,7 @@ class AcpLink(
         when (method) {
             "session/update" -> if (loading) emptyList() else update(params.optJSONObject("update") ?: JSONObject())
             "session/request_permission" -> if (id == null) emptyList() else listOf(permission(id, params))
+            "elicitation/create" -> if (id == null) emptyList() else question(id, params)
             // fs/… or terminal/…, which we said we don't offer; notifications (_x.ai/…) need nothing.
             else -> null
         }
@@ -441,6 +423,7 @@ class AcpLink(
                     ?.takeUnless { NOTICE.matches(it) }
                     ?.let { listOf(LinkEvent.Text(it)) } ?: emptyList()
             "tool_call" -> listOf(LinkEvent.Working, LinkEvent.Step(Steps.acpLabel(u), Steps.acpPaths(u).filter(::isImage)))
+            "agent_thought_chunk" -> listOf(LinkEvent.Thinking)
             else -> emptyList()
         }
 
@@ -453,17 +436,49 @@ class AcpLink(
         asked[id] = rpcId to (params.optJSONArray("options") ?: JSONArray())
         val raw = call.optJSONObject("rawInput") ?: JSONObject()
         val key = if (call.optString("kind") == "execute" && raw.has("command")) Steps.commandKey(raw.optString("command")) else "acp:" + call.optString("kind")
-        return LinkEvent.Ask(id, Steps.acpLabel(call), raw.firstString("command", "path", "file_path", "url"), key)
+        return LinkEvent.Ask(id, Steps.acpLabel(call), raw.firstString("command", "path", "file_path", "url").ifEmpty { Steps.acpPaths(call).firstOrNull().orEmpty() }, key)
+    }
+
+    /** Hermes asks with a form: `answer`, a string, its choices as an enum, or a list of them for several. */
+    private fun question(
+        rpcId: Any,
+        params: JSONObject,
+    ): List<LinkEvent> {
+        val fields = params.optJSONObject("requestedSchema")?.optJSONObject("properties")
+        val name = fields?.keys()?.asSequence()?.singleOrNull()
+        val field = name?.let { fields.optJSONObject(it) }
+        val many = field?.optString("type") == "array"
+        val value = if (many) field?.optJSONObject("items") else field
+        if (params.optString("mode", "form") != "form" || name == null || value?.optString("type") != "string") {
+            reply(rpcId, json("action" to "decline"))
+            return emptyList()
+        }
+        val id = "q$rpcId"
+        questions[id] = Triple(rpcId, name, many)
+        val choices = (0 until (value.optJSONArray("enum")?.length() ?: 0)).map { value.getJSONArray("enum").optString(it) }
+        return listOf(LinkEvent.Question(id, params.optString("message"), choices))
+    }
+
+    /** Hermes takes any answer, even none of the choices. */
+    override fun answerQuestion(
+        id: String,
+        answer: String?,
+    ) {
+        val (rpcId, field, many) = questions.remove(id) ?: return
+        val result =
+            if (answer == null) {
+                json("action" to "decline")
+            } else {
+                json("action" to "accept", "content" to json(field to if (many) JSONArray().put(answer) else answer))
+            }
+        reply(rpcId, result)
     }
 
     companion object {
         /** A chunk that's a whole "Info: /path" line, Copilot's after an approved file change. */
         private val NOTICE = Regex("Info: /\\S+\\s*")
 
-        /**
-         * What an error says went wrong: its data's details when it has them, as omp's "Internal error" does
-         * ("No model selected.\n\nUse /login, …"), on one line.
-         */
+        /** omp's "Internal error" has the details in its data ("No model selected.\n\nUse /login, …"). */
         fun reason(error: JSONObject) =
             error.optJSONObject("data")?.optString("details")?.trim()?.takeIf { it.isNotEmpty() }?.replace(Regex("\\s*\\n\\s*"), " ")
                 ?: error.optString("message")
@@ -471,15 +486,13 @@ class AcpLink(
 }
 
 /**
- * Codex over its app-server protocol (`codex app-server`, what its editor extensions use): JSON-RPC on stdio, without
- * the "jsonrpc" field. One thread, started with [VOICE_PROMPT] as its developer instructions, or resumed. A prompt is
- * a turn; a later one waits for the turn in flight to complete. item/agentMessage/delta streams the reply,
- * item/started shows each tool call, and with the "untrusted" approval policy it asks before anything but a command
- * it knows only reads.
+ * Codex's app-server protocol (`codex app-server`, what its editor extensions use): JSON-RPC on stdio, without
+ * the "jsonrpc" field. item/agentMessage/delta streams the reply, item/started shows each tool call, and with the
+ * "untrusted" approval policy it asks before anything but a command it knows only reads.
  */
 class CodexLink(
     write: (String) -> Unit,
-    private val cwd: String = GUEST_HOME,
+    private val cwd: String = Proot.GUEST_HOME,
 ) : RpcLink(write, jsonrpc = false) {
     override val instructed = true
 
@@ -487,10 +500,9 @@ class CodexLink(
     private var turn: String? = null
     private val asked = HashMap<String, Any>()
 
-    /** What each tool call in this turn does, by item, for a file change's approval, which only names the item. */
+    /** Codex's approval of a file change only names the item. */
     private val acts = HashMap<String, Act>()
 
-    /** The reply's message so far: a new one is a new paragraph. */
     private var message: String? = null
 
     override fun command(resume: String?) = "exec codex app-server"
@@ -513,7 +525,6 @@ class CodexLink(
         return emptyList()
     }
 
-    /** How the thread works: in [cwd], asking before what isn't known to only read, told it's spoken to. */
     private fun threadParams() = json("cwd" to cwd, "approvalPolicy" to "untrusted", "developerInstructions" to VOICE_PROMPT)
 
     private fun startThread() {
@@ -604,7 +615,6 @@ class CodexLink(
             else -> null
         }
 
-    /** A question with request [rpcId], kept for the answer under its own id ([prefix] and the request's). */
     private fun ask(
         prefix: String,
         rpcId: Any?,
@@ -616,7 +626,6 @@ class CodexLink(
         return listOf(ask(id))
     }
 
-    /** A tool call item as an [Act]; null for what isn't one (its messages, reasoning). */
     private fun act(item: JSONObject): Act? =
         when (item.optString("type")) {
             "commandExecution" -> {
@@ -673,7 +682,6 @@ class PiLink(
     private val queue = ArrayDeque<String>()
     private var session: String? = null
 
-    /** Why the turn in flight failed, once it has. */
     private var error: String? = null
 
     override fun command(resume: String?) = "exec pi --mode rpc --append-system-prompt ${shellQuote(VOICE_PROMPT)}"
@@ -768,7 +776,7 @@ class PiLink(
             }
             "tool_execution_start" -> {
                 val args = ev.optJSONObject("args") ?: JSONObject()
-                val path = args.optString("path").let { if (it.isEmpty() || it.startsWith('/')) it else "$GUEST_HOME/$it" }
+                val path = args.optString("path").let { if (it.isEmpty() || it.startsWith('/')) it else "${Proot.GUEST_HOME}/$it" }
                 val images = if (ev.optString("toolName") == "read" && isImage(path)) listOf(path) else emptyList()
                 listOf(LinkEvent.Working, LinkEvent.Step(act(ev.optString("toolName"), args), images))
             }
@@ -810,10 +818,6 @@ class PiLink(
         }
 }
 
-/**
- * What a tool call does: a [verb] and what it does it to ([what]: a file, a command's description, a search), put
- * into words in the phone's language by the voice session.
- */
 data class Act(
     val verb: Verb,
     val what: String = "",
@@ -821,7 +825,6 @@ data class Act(
     enum class Verb { Run, Read, Write, Edit, Delete, Search, SearchWeb, Subtask, Plan, Tool }
 }
 
-/** Tool calls as [Act]s, and what "always" covers. */
 object Steps {
     fun label(
         name: String,
@@ -840,10 +843,12 @@ object Steps {
             else -> Act(Act.Verb.Tool, name.lowercase())
         }
 
+    /** Hermes names an edit only in its diffs. */
     fun acpPaths(u: JSONObject): List<String> {
         val raw = u.optJSONObject("rawInput") ?: JSONObject()
         val locations = u.optJSONArray("locations")?.objects()?.mapNotNull { it.optString("path").takeIf(String::isNotEmpty) } ?: emptyList()
-        return locations + listOf("path", "file_path").mapNotNull { k -> raw.optString(k).takeIf(String::isNotEmpty) }
+        val diffs = u.optJSONArray("content")?.objects()?.filter { it.optString("type") == "diff" }?.mapNotNull { it.optString("path").takeIf(String::isNotEmpty) } ?: emptyList()
+        return locations + listOf("path", "file_path").mapNotNull { k -> raw.optString(k).takeIf(String::isNotEmpty) } + diffs
     }
 
     fun acpLabel(u: JSONObject): Act {
@@ -856,12 +861,10 @@ object Steps {
             kind == "execute" -> Act(Act.Verb.Run, raw.optString("description").ifEmpty { title.removePrefix("$ ").ifEmpty { raw.optString("command") } }.take(60))
             kind in setOf("read", "edit", "delete") && path != null ->
                 Act(mapOf("read" to Act.Verb.Read, "edit" to Act.Verb.Edit, "delete" to Act.Verb.Delete).getValue(kind), fileName(path))
-            // An empty [Act.what] is "a tool".
             else -> Act(Act.Verb.Tool, title.ifEmpty { kind }.take(60))
         }
     }
 
-    /** Every program a command line runs: `cd x && curl y | head` is cd, curl and head. */
     fun programs(command: String): Set<String> =
         command
             .split(Regex("&&|\\|\\||[;|&\\n]|\\$\\(|`"))
@@ -870,16 +873,13 @@ object Steps {
             .filter { it.isNotEmpty() }
             .toSet()
 
-    /** What an "always" answer to a shell command allows: every program in it. */
     fun commandKey(command: String) = "Bash:" + programs(command).sorted().joinToString(" ")
 
-    /** What an "always" answer allows: Claude's tool [name], or for its Bash tool every program in [command]. */
     fun alwaysKey(
         name: String,
         command: String,
     ) = if (name == "Bash") commandKey(command) else name
 
-    /** Whether "always" answers so far cover [key]: for commands, each of their programs was allowed. */
     fun covered(
         key: String,
         always: Set<String>,
@@ -893,13 +893,10 @@ object Steps {
 
 fun isImage(path: String?) = path != null && Regex("\\.(png|jpe?g|webp|gif)$", RegexOption.IGNORE_CASE).containsMatchIn(path)
 
-/** A path's last part, as a step names a file: `/root/w/a.png` is `a.png`. */
 internal fun fileName(path: String) = path.trimEnd('/').substringAfterLast('/').ifEmpty { path }
 
-/** The first of [keys] with a value that isn't empty; empty when none has one. */
 internal fun JSONObject.firstString(vararg keys: String) = keys.firstNotNullOfOrNull { k -> optString(k).takeIf { it.isNotEmpty() } } ?: ""
 
-/** A JSON object of [fields]; a null value leaves its field out. */
 internal fun json(vararg fields: Pair<String, Any?>) = JSONObject().apply { for ((k, v) in fields) put(k, v) }
 
 internal fun JSONArray.objects(): List<JSONObject> = (0 until length()).mapNotNull { optJSONObject(it) }

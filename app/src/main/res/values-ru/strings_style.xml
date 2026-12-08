@@ -73,6 +73,14 @@
     <string name="style_keybar_gone">файла %1$s нет, поэтому показаны стандартные клавиши</string>
     <string name="style_keybar_restore_title">вернуть стандартные клавиши?</string>
     <string name="style_keybar_restore_message">Ваш keybar.owl будет заменён тем, что поставляется с лаунчером.</string>
+    <string name="style_strip">панель приложений</string>
+    <string name="style_strip_removed">удалена</string>
+    <string name="style_strip_stock">стандартная</string>
+    <string name="style_strip_edited">изменена</string>
+    <string name="style_strip_back_to_stock">вернуть стандартную</string>
+    <string name="style_strip_gone">файла %1$s нет, поэтому показана стандартная панель</string>
+    <string name="style_strip_restore_title">вернуть стандартную панель?</string>
+    <string name="style_strip_restore_message">Ваш strip.owl будет заменён тем, что поставляется с лаунчером.</string>
     <string name="style_replace">заменить</string>
 
     <string name="style_browse">обзор</string>
@@ -100,6 +108,10 @@
     <string name="style_terminal_hint">для терминалов, открытых после этого · другие шрифты через pacman, например ttf-cascadia-code</string>
     <string name="style_keyboard_suggestions">подсказки клавиатуры</string>
     <string name="style_keyboard_suggestions_hint">подсказки, непрерывный ввод и диктовка; текст попадает в терминал по одному слову · со следующего открытия клавиатуры</string>
+    <string name="style_keyboard_button">кнопка клавиатуры</string>
+    <string name="style_keyboard_button_hint">⌨ в углу терминалов и приложений Linux · без неё клавиатуру открывает касание строки с курсором</string>
+    <string name="style_terminal_opens_in">открывать в</string>
+    <string name="style_terminal_built_in_hint">omaterminal: собственный терминал Omalauncher, с клавиатурой телефона, как в любом приложении · для терминалов, открытых после этого</string>
     <plurals name="style_terminal_size">
         <item quantity="one">%1$s пт · %2$d столбец в книжной ориентации</item>
         <item quantity="few">%1$s пт · %2$d столбца в книжной ориентации</item>
@@ -131,16 +143,26 @@
     <string name="gestures_title">жесты</string>
     <string name="gestures_swipe_up">свайп вверх</string>
     <string name="gestures_swipe_down">свайп вниз</string>
+    <string name="gestures_double_tap">двойное касание</string>
+    <string name="gestures_lock">заблокировать экран</string>
     <string name="gestures_nothing">ничего</string>
     <string name="gestures_has_errors">%1$s (с ошибками)</string>
     <string name="gestures_missing">%1$s (нет файла)</string>
     <string name="gestures_edit">изменить</string>
+    <string name="gestures_lock_allow">включить</string>
+    <string name="gestures_lock_settings">настройки</string>
+    <string name="gestures_lock_on">блокировка экрана включена</string>
+    <string name="gestures_lock_off">блокировка экрана выключена</string>
+    <string name="gestures_lock_why">android разрешает лаунчеру блокировать экран только через службу специальных возможностей. служба omalauncher не получает событий и ничего не читает с экрана: она только блокирует. включите её в открывшемся списке</string>
+    <string name="gestures_lock_restricted">если android пишет, что это ограниченная настройка: о приложении › ⋮ › разрешить ограниченные настройки, затем включите</string>
     <string name="gestures_hint">панели — это owl-файлы, и список приложений тоже: меняйте их как виджеты или создайте новую через агента в меню главного экрана. если на свайп вверх ничего не назначено, нажатие на строку ввода всё равно открывает список приложений</string>
     <string name="gestures_stock_drawer">стандартный список приложений</string>
     <string name="gestures_drawer_shows">список приложений → %1$s</string>
     <string name="gestures_swipe_down_nothing">свайп вниз ничего не открывает</string>
+    <string name="gestures_double_tap_nothing">двойное касание ничего не делает</string>
     <string name="gestures_until_fixed">%1$s, пока ошибка не исправлена: %2$s</string>
     <string name="gestures_keybar_until_fixed">панель клавиш терминала будет стандартной, пока ошибка не исправлена: %1$s</string>
+    <string name="gestures_strip_until_fixed">панель приложений будет стандартной, пока ошибка не исправлена: %1$s</string>
 
     <string name="agents_title">ИИ-агенты</string>
     <string name="agents_intro">Устанавливаются как в Omarchy, большинство через mise. Вход открывается в браузере; ключи вставляйте из буфера обмена клавиатуры.</string>
@@ -148,4 +170,8 @@
     <string name="agents_remove">удалить</string>
     <string name="agents_still_running">%1$s ещё работает: закройте его и попробуйте удалить снова</string>
     <string name="agents_install">установить</string>
+    <string name="style_parallax">параллакс обоев</string>
+    <string name="gestures_store">больше панелей в магазине</string>
+    <string name="style_app_animation">анимация открытия приложений</string>
+    <string name="gestures_share">поделиться</string>
 </resources>

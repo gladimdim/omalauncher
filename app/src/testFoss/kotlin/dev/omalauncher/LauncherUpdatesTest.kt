@@ -24,7 +24,6 @@ class LauncherUpdatesTest {
     @Test fun nothingWhenUpToDateOrAhead() {
         val json = releases(release("sd-v1.4.0"), release("sd-v1.3.0"))
         assertNull(newerRelease(json, "1.4.0"))
-        // A build from main after a release, with its version already bumped.
         assertNull(newerRelease(json, "1.5.0"))
     }
 

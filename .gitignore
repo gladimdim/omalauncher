@@ -8,6 +8,10 @@ local.properties
 .kotlin/
 # fetched by scripts/fetch-proot.sh
 app/src/main/jniLibs/
+# built by scripts/fetch-ghostty-vt.sh
+app/src/main/cpp/ghostty-vt/
+# built by scripts/fetch-sherpa.sh
+app/libs/
 # fastlane
 fastlane/play-store-key.json
 fastlane/report.xml
@@ -17,3 +21,7 @@ fastlane/README.md
 keystore.properties
 # captured by scripts/collage-captures.sh
 store/collage/raw/
+# Claude Code: eval cases, eval results and worktrees stay local
+.claude/skills/*/evals/
+.claude/skills/*-workspace/
+.claude/worktrees/
