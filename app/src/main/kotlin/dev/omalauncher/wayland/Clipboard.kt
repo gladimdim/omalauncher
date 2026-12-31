@@ -3,16 +3,15 @@ package dev.omalauncher.wayland
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.util.Log
-import android.webkit.MimeTypeMap
+import dev.omalauncher.linux.GuestImages
 import dev.omalauncher.system.readUpTo
 import java.io.File
 import java.io.IOException
-import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
 import kotlin.concurrent.thread
+
+private const val LINUX_LABEL = "Linux"
 
 private const val TAG = "wl.clipboard"
 
@@ -29,8 +28,16 @@ interface SystemClipboard {
 
     fun setText(text: String)
 
-    fun stamp(): Long
+    fun stamp(): Long?
+
+    fun isFromLinux(): Boolean
 }
+
+internal fun linuxCopyStands(
+    copied: Long?,
+    visible: Long?,
+    fromLinux: Boolean,
+) = visible == null || visible == copied || copied == null && fromLinux
 
 class Selection(
     private val server: WaylandServer,
@@ -41,14 +48,14 @@ class Selection(
 
     private var once: String? = null
 
-    private var stamp = 0L
+    private var stamp: Long? = null
 
     fun set(source: DataSource?) {
         if (source === this.source) return
         once = null
         this.source?.cancel()
         this.source = source
-        stamp = system?.stamp() ?: 0L
+        stamp = system?.stamp()
         if (source != null) mirror(source)
         offerToFocus()
     }
@@ -71,7 +78,11 @@ class Selection(
 
     private fun refresh(): Boolean {
         val src = source ?: return false
-        if (system?.stamp() == stamp) return true
+        val visible = system?.stamp()
+        if (linuxCopyStands(stamp, visible, system?.isFromLinux() == true)) {
+            stamp = visible ?: stamp
+            return true
+        }
         source = null
         src.cancel()
         return false
@@ -271,39 +282,6 @@ class DataOffer(
     }
 }
 
-/** opencode and Claude Code attach a pasted image path as an image. */
-class GuestImages(
-    private val context: Context,
-    val dir: File,
-    private val guestPath: (File) -> String?,
-    private val prefix: String = "clipboard",
-) {
-    fun save(
-        uri: Uri,
-        mime: String? = null,
-    ): File? {
-        val type = mime ?: runCatching { context.contentResolver.getType(uri) }.getOrNull()
-        val ext = type?.let(MimeTypeMap.getSingleton()::getExtensionFromMimeType) ?: "img"
-        val name = "$prefix-${LocalDateTime.now().format(NAME_TIME)}"
-        val file = generateSequence(1) { it + 1 }.map { File(dir, if (it == 1) "$name.$ext" else "$name-$it.$ext") }.first { !it.exists() }
-        try {
-            dir.mkdirs()
-            context.contentResolver.openInputStream(uri)?.use { input -> file.outputStream().use { input.copyTo(it) } } ?: return null
-        } catch (e: Exception) {
-            Log.w(TAG, "saving the image failed", e)
-            file.delete()
-            return null
-        }
-        return file
-    }
-
-    fun guestPath(file: File) = guestPath.invoke(file)
-
-    private companion object {
-        val NAME_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")
-    }
-}
-
 class AndroidClipboard(
     private val context: Context,
     private val images: GuestImages,
@@ -327,14 +305,16 @@ class AndroidClipboard(
     private fun imagePath(item: ClipData.Item): String? {
         val uri = item.uri ?: return null
         val mime = runCatching { context.contentResolver.getType(uri) }.getOrNull()?.takeIf { it.startsWith("image/") } ?: return null
-        val stamp = stamp()
+        val stamp = stamp() ?: 0L
         val file = saved?.takeIf { stamp == savedStamp && it.exists() } ?: images.save(uri, mime) ?: return null
         savedStamp = stamp
         saved = file
         return images.guestPath(file)
     }
 
-    override fun setText(text: String) = manager.setPrimaryClip(ClipData.newPlainText("Linux", text))
+    override fun setText(text: String) = manager.setPrimaryClip(ClipData.newPlainText(LINUX_LABEL, text))
 
-    override fun stamp() = manager.primaryClipDescription?.timestamp ?: 0L
+    override fun stamp() = manager.primaryClipDescription?.timestamp
+
+    override fun isFromLinux() = manager.primaryClipDescription?.label == LINUX_LABEL
 }

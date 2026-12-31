@@ -9,13 +9,13 @@
     <string name="tiling_setup_open_developer">options pour les développeurs</string>
     <string name="tiling_setup_open_accessibility">accessibilité</string>
     <string name="tiling_setup_notifications">autoriser les notifications</string>
-    <string name="tiling_setup_notifications_text">saisissez le code d’association dans la notification. Android l’annule dès que vous quittez ses paramètres.</string>
+    <string name="tiling_setup_notifications_text">saisis le code d’association dans la notification. Android l’annule dès que tu quittes ses paramètres.</string>
     <string name="tiling_setup_local_network">autoriser le réseau local</string>
     <string name="tiling_setup_local_network_text">sans cette autorisation, Android 17 masque au lanceur le port de débogage de ce téléphone</string>
     <string name="tiling_setup_developer">options pour les développeurs</string>
     <string name="tiling_setup_developer_text">dans À propos du téléphone, appuyez sept fois sur Numéro de build (Samsung : dans Informations sur le logiciel · Xiaomi : appuyez sur Version du système d’exploitation)</string>
     <string name="tiling_setup_debugging">débogage sans fil</string>
-    <string name="tiling_setup_debugging_text">connectez-vous au Wi-Fi. Dans les options pour les développeurs, activez le débogage sans fil et autorisez-le sur ce réseau</string>
+    <string name="tiling_setup_debugging_text">connecte-toi au Wi-Fi. Dans les options pour les développeurs, active le débogage sans fil et autorise-le sur ce réseau</string>
     <string name="tiling_setup_debugging_again_text">le débogage sans fil est désactivé. Activez-le dans les options pour les développeurs pour démarrer l’assistant</string>
     <string name="tiling_setup_pair">associer</string>
     <string name="tiling_setup_pair_text">1. Dans les options pour les développeurs, touchez le libellé Débogage sans fil, à côté de l’interrupteur.\n2. Touchez Associer l’appareil avec un code d’association et notez les six chiffres.\n3. Ouvrez la notification et saisissez-y le code. Restez dans les paramètres Android jusque-là : les quitter annule le code.</string>

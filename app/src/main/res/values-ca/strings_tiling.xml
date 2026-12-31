@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tiling_setup_title">configura el mosaic</string>
+    <string name="tiling_setup_intro">l\'escriptori en mosaic obre aplicacions com a finestres amb un petit assistent amb permisos de depuració. només cal fer-ho un cop.</string>
+    <string name="tiling_setup_unsupported">l\'escriptori en mosaic necessita android 13 o posterior</string>
+    <string name="tiling_setup_allow">permet</string>
+    <string name="tiling_setup_try_again">torna-ho a provar</string>
+    <string name="tiling_setup_about_phone">quant al telèfon</string>
+    <string name="tiling_setup_open_developer">opcions de desenvolupador</string>
+    <string name="tiling_setup_open_accessibility">accessibilitat</string>
+    <string name="tiling_setup_notifications">permet les notificacions</string>
+    <string name="tiling_setup_notifications_text">el codi d\'aparellament s\'escriu en una notificació: android l\'amaga en sortir dels paràmetres</string>
+    <string name="tiling_setup_local_network">permet la xarxa local</string>
+    <string name="tiling_setup_local_network_text">sense això android 17 amaga el port de depuració del telèfon</string>
+    <string name="tiling_setup_developer">opcions de desenvolupador</string>
+    <string name="tiling_setup_developer_text">a «Quant al telèfon», toca «Número de compilació» set vegades (samsung: a «Informació del programari» · xiaomi: «Versió del SO»)</string>
+    <string name="tiling_setup_debugging">depuració sense fil</string>
+    <string name="tiling_setup_debugging_text">connecta\'t al wi-fi. després, a «Opcions de desenvolupador», activa la depuració sense fil</string>
+    <string name="tiling_setup_debugging_again_text">la depuració sense fil està desactivada: activa-la a «Opcions de desenvolupador»</string>
+    <string name="tiling_setup_pair">aparella</string>
+    <string name="tiling_setup_pair_text">1. a «Opcions de desenvolupador», toca el text «Depuració sense fil» (no l\'interruptor)
+2. toca «Aparella el dispositiu amb un codi» i anota les sis xifres
+3. escriu-les a la notificació sense sortir dels paràmetres d\'android</string>
+    <string name="tiling_setup_pair_waiting">esperant el diàleg d\'aparellament…</string>
+    <string name="tiling_setup_pair_found">diàleg trobat · escriu el codi a la notificació</string>
+    <string name="tiling_setup_pairing">aparellant…</string>
+    <string name="tiling_setup_pair_wrong">codi no acceptat · torna a demanar un codi d\'aparellament</string>
+    <string name="tiling_setup_pair_again">el telèfon ja no accepta la clau · torna a aparellar</string>
+    <string name="tiling_setup_pair_failed">l\'aparellament ha fallat · torna-ho a provar</string>
+    <string name="tiling_setup_helper">assistent de finestres</string>
+    <string name="tiling_setup_helper_starting">iniciant…</string>
+    <string name="tiling_setup_helper_silent">l\'assistent s\'ha iniciat però no respon</string>
+    <string name="tiling_setup_helper_failed">no s\'ha pogut iniciar l\'assistent</string>
+    <string name="tiling_setup_keys">dreceres de teclat</string>
+    <string name="tiling_setup_keys_starting">activant…</string>
+    <string name="tiling_setup_keys_manual">android no les ha activat. a Accessibilitat → Aplicacions baixades, activa Tiling desktop shortcuts (si està en gris: Info de l\'aplicació → ⋮ → Permet els paràmetres restringits)</string>
+    <string name="tiling_setup_done">tot llest · connecta un teclat físic i s\'obrirà l\'escriptori</string>
+    <string name="tiling_setup_done_keyboard">tot llest · l\'escriptori és a punt</string>
+    <string name="tiling_setup_done_restart">la depuració USB també està activa perquè l\'assistent no s\'aturi si cau el wi-fi. en reiniciar, el llançador activa un moment la depuració sense fil.</string>
+    <string name="tiling_setup_done_restart_by_hand">en reiniciar el telèfon, activa un cop la depuració sense fil</string>
+    <string name="tiling_setup_channel">configuració del mosaic</string>
+    <string name="tiling_setup_channel_progress">progrés de la configuració</string>
+    <string name="tiling_setup_note_wait">configurant el mosaic</string>
+    <string name="tiling_setup_note_wait_text">a «Depuració sense fil», toca «Aparella amb codi»</string>
+    <string name="tiling_setup_note_code">escriu el codi d\'aparellament</string>
+    <string name="tiling_setup_note_code_text">les sis xifres que mostra android</string>
+    <string name="tiling_setup_note_code_action">escriu el codi</string>
+    <string name="tiling_setup_note_code_label">codi d\'aparellament</string>
+    <string name="tiling_setup_note_pairing">aparellant…</string>
+    <string name="tiling_setup_note_starting">iniciant l\'assistent…</string>
+    <string name="tiling_setup_note_wrong">codi no acceptat</string>
+    <string name="tiling_setup_note_wrong_text">torna a tocar «Aparella amb codi» per obtenir-ne un de nou</string>
+    <string name="tiling_setup_note_ready">mosaic llest</string>
+    <string name="tiling_setup_note_ready_text">connecta un teclat físic i s\'obrirà l\'escriptori</string>
+    <string name="tiling_setup_note_unfinished">aparellat, però l\'assistent no s\'ha iniciat</string>
+    <string name="tiling_setup_note_unfinished_text">toca per acabar la configuració</string>
+    <string name="tiling_setup_note_stop">atura</string>
+</resources>

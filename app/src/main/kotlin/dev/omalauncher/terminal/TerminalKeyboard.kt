@@ -16,10 +16,10 @@ class TerminalKeyboard {
             val bytes: ByteArray,
         ) : Action
 
-        /** Ctrl+Shift+C, as in foot. */
+        /** Ctrl+Shift+C, as in foot, or Ctrl+Insert, which the key bar sends. */
         data object Copy : Action
 
-        /** Ctrl+Shift+V, as in foot. */
+        /** Ctrl+Shift+V, as in foot, or Shift+Insert, which the key bar sends. */
         data object Paste : Action
     }
 
@@ -28,7 +28,7 @@ class TerminalKeyboard {
      * by a key's meta state, then its own press) is up again after one release, so it can't stay held.
      */
     private val held = mutableSetOf<Int>()
-    private var capsLock = false
+    var capsLock = false
 
     val mods get() =
         (if (KEY_LEFTSHIFT in held || KEY_RIGHTSHIFT in held) Vt.SHIFT else 0) or
@@ -64,6 +64,8 @@ class TerminalKeyboard {
             if (k.key == VtKey.C) return Action.Copy
             if (k.key == VtKey.V) return Action.Paste
         }
+        if (k.key == VtKey.INSERT && mods == Vt.CTRL) return Action.Copy
+        if (k.key == VtKey.INSERT && mods == Vt.SHIFT) return Action.Paste
         val letter = k.plain?.isLetter() == true
         val shifted = (mods and Vt.SHIFT != 0) xor (letter && capsLock)
         val char = if (shifted) k.shifted ?: k.plain else k.plain

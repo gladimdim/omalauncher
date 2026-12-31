@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tiling_setup_title">nastaviť dlaždice</string>
+    <string name="tiling_setup_intro">dlaždicová plocha otvára aplikácie ako okná pomocou malého pomocníka s právami ladenia. nastavuje sa raz.</string>
+    <string name="tiling_setup_unsupported">dlaždicová plocha vyžaduje android 13 alebo novší</string>
+    <string name="tiling_setup_allow">povoliť</string>
+    <string name="tiling_setup_try_again">skúsiť znova</string>
+    <string name="tiling_setup_about_phone">o telefóne</string>
+    <string name="tiling_setup_open_developer">možnosti pre vývojárov</string>
+    <string name="tiling_setup_open_accessibility">prístupnosť</string>
+    <string name="tiling_setup_notifications">povoliť upozornenia</string>
+    <string name="tiling_setup_notifications_text">párovací kód sa zadáva do upozornenia: android ho skryje po opustení nastavení</string>
+    <string name="tiling_setup_local_network">povoliť miestnu sieť</string>
+    <string name="tiling_setup_local_network_text">bez toho android 17 skryje ladiaci port telefónu</string>
+    <string name="tiling_setup_developer">možnosti pre vývojárov</string>
+    <string name="tiling_setup_developer_text">v «O telefóne» klepnite sedemkrát na «Číslo zostavy» (samsung: Informácie o softvéri · xiaomi: Verzia OS)</string>
+    <string name="tiling_setup_debugging">bezdrôtové ladenie</string>
+    <string name="tiling_setup_debugging_text">pripojte sa k wi-fi a zapnite bezdrôtové ladenie</string>
+    <string name="tiling_setup_debugging_again_text">bezdrôtové ladenie je vypnuté: zapnite ho v možnostiach pre vývojárov</string>
+    <string name="tiling_setup_pair">spárovať</string>
+    <string name="tiling_setup_pair_text">1. klepnite na text Bezdrôtové ladenie (nie na prepínač)
+2. klepnite na Spárovať zariadenie kódom a zapamätajte si šesť číslic
+3. zadajte ich do upozornenia bez opustenia nastavení</string>
+    <string name="tiling_setup_pair_waiting">čakanie na dialóg párovania…</string>
+    <string name="tiling_setup_pair_found">dialóg nájdený · zadajte kód do upozornenia</string>
+    <string name="tiling_setup_pairing">párovanie…</string>
+    <string name="tiling_setup_pair_wrong">kód nebol prijatý · vypýtajte si nový kód</string>
+    <string name="tiling_setup_pair_again">telefón už neprijíma kľúč · spárujte znova</string>
+    <string name="tiling_setup_pair_failed">párovanie zlyhalo · skúste znova</string>
+    <string name="tiling_setup_helper">pomocník okien</string>
+    <string name="tiling_setup_helper_starting">spúšťanie…</string>
+    <string name="tiling_setup_helper_silent">pomocník sa spustil, ale neodpovedal</string>
+    <string name="tiling_setup_helper_failed">pomocníka sa nepodarilo spustiť</string>
+    <string name="tiling_setup_keys">klávesové skratky</string>
+    <string name="tiling_setup_keys_starting">zapínanie…</string>
+    <string name="tiling_setup_keys_manual">android ich nezapol. v Prístupnosť → Stiahnuté aplikácie zapnite Tiling desktop shortcuts (ak je sivé: Informácie o aplikácii → ⋮ → Povoliť obmedzené nastavenia)</string>
+    <string name="tiling_setup_done">všetko pripravené · pripojte klávesnicu a plocha sa spustí</string>
+    <string name="tiling_setup_done_keyboard">všetko pripravené · plocha je pripravená</string>
+    <string name="tiling_setup_done_restart">USB ladenie je tiež zapnuté. po reštarte spúšťač na chvíľu zapne bezdrôtové ladenie.</string>
+    <string name="tiling_setup_done_restart_by_hand">po reštarte telefónu zapnite raz bezdrôtové ladenie</string>
+    <string name="tiling_setup_channel">nastavenie dlaždíc</string>
+    <string name="tiling_setup_channel_progress">priebeh nastavenia</string>
+    <string name="tiling_setup_note_wait">nastavenie dlaždíc</string>
+    <string name="tiling_setup_note_wait_text">klepnite na Spárovať zariadenie kódom</string>
+    <string name="tiling_setup_note_code">zadajte párovací kód</string>
+    <string name="tiling_setup_note_code_text">šesť číslic zobrazených androidom</string>
+    <string name="tiling_setup_note_code_action">zadať kód</string>
+    <string name="tiling_setup_note_code_label">párovací kód</string>
+    <string name="tiling_setup_note_pairing">párovanie…</string>
+    <string name="tiling_setup_note_starting">spúšťanie pomocníka…</string>
+    <string name="tiling_setup_note_wrong">kód nebol prijatý</string>
+    <string name="tiling_setup_note_wrong_text">klepnite znova pre nový kód</string>
+    <string name="tiling_setup_note_ready">dlaždice sú pripravené</string>
+    <string name="tiling_setup_note_ready_text">pripojte klávesnicu a plocha sa spustí</string>
+    <string name="tiling_setup_note_unfinished">spárované, ale pomocník sa nespustil</string>
+    <string name="tiling_setup_note_unfinished_text">klepnite pre dokončenie</string>
+    <string name="tiling_setup_note_stop">zastaviť</string>
+</resources>

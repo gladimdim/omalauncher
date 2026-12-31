@@ -1,9 +1,13 @@
 package dev.omalauncher.ui.store
 
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import dev.omalauncher.ui.LocalPanelScrollEnd
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,9 +41,17 @@ import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.CodeBlock
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.OverlayPanel
-import dev.omalauncher.ui.Palette
+import dev.omalauncher.theme.Palette
+import dev.omalauncher.ui.Mark
 import dev.omalauncher.ui.ReadingWidth
 import dev.omalauncher.ui.TextSize
+
+private class Received(
+    val shared: Shared,
+) {
+    val kind = OwlKind.of(shared.text)
+    val risks = shared.risks
+}
 
 /** Nobody reviewed a shared widget: only "add to page" (for an app, "add to app drawer") installs it. */
 @Composable
@@ -50,30 +62,32 @@ fun SharedWidgetScreen(
     onReview: (path: String) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val result by produceState<Result<Shared>?>(null, link) {
+    val result by produceState<Result<Received>?>(null, link) {
         value =
             withContext(Dispatchers.IO) {
-                runCatching { Shared(Share.pasteId(link)?.let { Share.received(Paste.download(it, userAgent())) } ?: Share.decode(link)) }
+                runCatching { Received(Shared(Share.pasteId(link)?.let { Share.received(Paste.download(it, userAgent())) } ?: Share.decode(link))) }
             }
     }
     var showSource by remember(link) { mutableStateOf(false) }
-    val kind = result?.getOrNull()?.let { OwlKind.of(it.text) } ?: OwlKind.Widget
+    val kind = result?.getOrNull()?.kind ?: OwlKind.Widget
     val app = kind == OwlKind.App
-    OverlayPanel(stringResource(R.string.store_shared_title, stringResource(kindName(kind))), onDismiss, contentWidth = ReadingWidth) {
+    OverlayPanel(stringResource(R.string.store_shared_title, stringResource(kindName(kind))), onDismiss, contentWidth = ReadingWidth, scrollsUnderBars = true) {
         val result = result
         if (result == null) {
             if (Share.pasteId(link) != null) BasicText(stringResource(R.string.store_shared_fetching, Paste.HOST), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Body))
             return@OverlayPanel
         }
-        val shared = result.getOrNull()
-        if (shared == null) {
-            val why = (result.exceptionOrNull() as? ShareError)?.message ?: stringResource(R.string.store_shared_unreadable)
+        val received = result.getOrNull()
+        if (received == null) {
+            val why = (result.exceptionOrNull() as? ShareError)?.text(LocalResources.current) ?: stringResource(R.string.store_shared_unreadable)
             BasicText(stringResource(R.string.store_shared_not_widget, why), style = Mono.copy(color = Palette.red, fontSize = TextSize.Body))
             return@OverlayPanel
         }
+        val shared = received.shared
         val p = shared.program
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalPanelScrollEnd.current), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             BasicText(shared.name.ifEmpty { stringResource(if (app) R.string.store_shared_unnamed_app else R.string.store_shared_unnamed_widget) }, style = Mono.copy(fontSize = TextSize.Title))
             if (p != null) {
                 val size = p.size?.let { " · ${it.first}x${it.second}" } ?: ""
@@ -99,7 +113,7 @@ fun SharedWidgetScreen(
                         false ->
                             BracketAction(stringResource(R.string.store_shared_replace, shared.name), Palette.accent) {
                                 scope.launch {
-                                    engine.addSharedWidget(shared, page)
+                                    context.orToast { engine.addSharedWidget(shared, page) } ?: return@launch
                                     onDismiss()
                                 }
                             }
@@ -110,12 +124,12 @@ fun SharedWidgetScreen(
                                     OwlKind.Face -> stringResource(R.string.store_add_as_face)
                                     OwlKind.Widget -> stringResource(R.string.store_add_to_page, page)
                                     OwlKind.Panel -> stringResource(R.string.store_add_to_panels)
-                                    OwlKind.Keybar, OwlKind.Strip -> stringResource(R.string.store_add_to_widgets_folder)
+                                    OwlKind.Keybar, OwlKind.Strip, OwlKind.Wallpaper -> stringResource(R.string.store_add_to_widgets_folder)
                                 },
                                 Palette.accent,
                             ) {
                                 scope.launch {
-                                    engine.addSharedWidget(shared, page)
+                                    context.orToast { engine.addSharedWidget(shared, page) } ?: return@launch
                                     onDismiss()
                                 }
                             }
@@ -126,7 +140,12 @@ fun SharedWidgetScreen(
 
             if (p != null) {
                 Spacer(Modifier.height(4.dp))
-                for (risk in shared.risks) BasicText("⚠ $risk", style = Mono.copy(color = Palette.red, fontSize = TextSize.Small))
+                for (risk in received.risks) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Mark("⚠", "warning", Palette.red, fontSize = TextSize.Small)
+                        BasicText(risk, style = Mono.copy(color = Palette.red, fontSize = TextSize.Small))
+                    }
+                }
                 InstallDisclosure(shared.requires, shared.commands)
             }
 
@@ -141,7 +160,7 @@ fun SharedWidgetScreen(
             }
             BasicText(
                 stringResource(R.string.store_review_with_agent),
-                Modifier.clickable { scope.launch { onReview(engine.saveForReview(shared)) } }.padding(vertical = 6.dp),
+                Modifier.clickable { scope.launch { context.orToast { engine.saveForReview(shared) }?.let(onReview) } }.padding(vertical = 6.dp),
                 style = Mono.copy(color = Palette.accent, fontSize = TextSize.Small),
             )
         }

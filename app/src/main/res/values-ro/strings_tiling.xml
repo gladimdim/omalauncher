@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tiling_setup_title">configurează tiling</string>
+    <string name="tiling_setup_intro">desktopul tiling deschide aplicații ca ferestre printr-un mic ajutor cu drepturi de depanare. se configurează o singură dată.</string>
+    <string name="tiling_setup_unsupported">desktopul tiling necesită android 13 sau mai nou</string>
+    <string name="tiling_setup_allow">permite</string>
+    <string name="tiling_setup_try_again">încearcă din nou</string>
+    <string name="tiling_setup_about_phone">despre telefon</string>
+    <string name="tiling_setup_open_developer">opțiuni dezvoltator</string>
+    <string name="tiling_setup_open_accessibility">accesibilitate</string>
+    <string name="tiling_setup_notifications">permite notificările</string>
+    <string name="tiling_setup_notifications_text">codul de asociere se scrie într-o notificare: android îl anulează dacă ieși din setări</string>
+    <string name="tiling_setup_local_network">permite rețeaua locală</string>
+    <string name="tiling_setup_local_network_text">fără asta android 17 ascunde portul de depanare al telefonului</string>
+    <string name="tiling_setup_developer">opțiuni dezvoltator</string>
+    <string name="tiling_setup_developer_text">în Despre telefon, atinge Număr compilare de șapte ori (samsung: Informații software · xiaomi: Versiune OS)</string>
+    <string name="tiling_setup_debugging">depanare wireless</string>
+    <string name="tiling_setup_debugging_text">conectează-te la wi-fi și activează Depanare wireless în Opțiuni dezvoltator</string>
+    <string name="tiling_setup_debugging_again_text">depanarea wireless e oprită: activeaz-o în Opțiuni dezvoltator</string>
+    <string name="tiling_setup_pair">asociază</string>
+    <string name="tiling_setup_pair_text">1. atinge textul Depanare wireless (nu comutatorul)
+2. atinge Asociază cu cod și reține cele șase cifre
+3. introdu-le în notificare fără a părăsi setările</string>
+    <string name="tiling_setup_pair_waiting">se așteaptă dialogul de asociere…</string>
+    <string name="tiling_setup_pair_found">dialog găsit · introdu codul în notificare</string>
+    <string name="tiling_setup_pairing">se asociază…</string>
+    <string name="tiling_setup_pair_wrong">cod respins · cere un cod nou</string>
+    <string name="tiling_setup_pair_again">telefonul nu mai acceptă cheia · asociază din nou</string>
+    <string name="tiling_setup_pair_failed">asocierea a eșuat · încearcă din nou</string>
+    <string name="tiling_setup_helper">ajutor ferestre</string>
+    <string name="tiling_setup_helper_starting">se pornește…</string>
+    <string name="tiling_setup_helper_silent">ajutorul a pornit dar nu a răspuns</string>
+    <string name="tiling_setup_helper_failed">ajutorul nu a putut porni</string>
+    <string name="tiling_setup_keys">scurtături tastatură</string>
+    <string name="tiling_setup_keys_starting">se activează…</string>
+    <string name="tiling_setup_keys_manual">android nu le-a activat. în Accesibilitate → Aplicații descărcate pornește Tiling desktop shortcuts (dacă e gri: Informații aplicație → ⋮ → Permite setări restricționate)</string>
+    <string name="tiling_setup_done">totul e pregătit · conectează tastatura pentru a porni</string>
+    <string name="tiling_setup_done_keyboard">totul e pregătit · desktopul e gata</string>
+    <string name="tiling_setup_done_restart">depanarea USB este și ea activată. după repornire lansatorul pornește scurt depanarea wireless.</string>
+    <string name="tiling_setup_done_restart_by_hand">după repornire, pornește o dată depanarea wireless</string>
+    <string name="tiling_setup_channel">configurare tiling</string>
+    <string name="tiling_setup_channel_progress">progres configurare</string>
+    <string name="tiling_setup_note_wait">configurare tiling</string>
+    <string name="tiling_setup_note_wait_text">în Depanare wireless, atinge Asociază cu cod</string>
+    <string name="tiling_setup_note_code">introdu codul de asociere</string>
+    <string name="tiling_setup_note_code_text">cele șase cifre afișate de android</string>
+    <string name="tiling_setup_note_code_action">introdu codul</string>
+    <string name="tiling_setup_note_code_label">cod de asociere</string>
+    <string name="tiling_setup_note_pairing">se asociază…</string>
+    <string name="tiling_setup_note_starting">se pornește ajutorul…</string>
+    <string name="tiling_setup_note_wrong">cod respins</string>
+    <string name="tiling_setup_note_wrong_text">atinge din nou pentru un cod nou</string>
+    <string name="tiling_setup_note_ready">tiling pregătit</string>
+    <string name="tiling_setup_note_ready_text">conectează tastatura pentru a porni</string>
+    <string name="tiling_setup_note_unfinished">asociat, dar ajutorul nu a pornit</string>
+    <string name="tiling_setup_note_unfinished_text">atinge pentru a finaliza</string>
+    <string name="tiling_setup_note_stop">oprește</string>
+</resources>

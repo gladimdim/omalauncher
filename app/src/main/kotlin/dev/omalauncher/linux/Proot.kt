@@ -15,7 +15,8 @@ import kotlin.concurrent.thread
 
 class Proot(
     private val context: Context,
-) {
+    private val dataBinds: List<Pair<String, File>>,
+) : GuestProcesses {
     private val nativeDir = File(context.applicationInfo.nativeLibraryDir)
     val filesDir: File = context.filesDir
     val rootfs = File(filesDir, "arch")
@@ -50,7 +51,7 @@ class Proot(
         prefs.edit { putBoolean(CPU_PINNING, on) }
     }
 
-    @Volatile var stopped = false
+    @Volatile override var stopped = false
 
     private val fastLaneSource = File(nativeDir, "libfastpath.so")
     private val fastLane = File(rootfs, FAST_LANE.removePrefix("/"))
@@ -62,16 +63,6 @@ class Proot(
      * (patches/proot/0004). Inside the rootfs, so they are on its filesystem and go when it does.
      */
     private val linkStore = File(rootfs, "var/lib/proot/l2s")
-
-    private val dataBinds =
-        listOf(
-            "$GUEST_HOME/.local/share/omarchy" to LauncherData.omarchyDir(context),
-            "$GUEST_HOME/.config/omalauncher/widgets" to LauncherData.widgetsDir(context),
-            "$GUEST_HOME/.config/omalauncher/style" to LauncherData.styleDir(context),
-            "$GUEST_HOME/.config/omalauncher/home" to LauncherData.homeDir(context),
-            "$GUEST_HOME/.config/omarchy/themes" to LauncherData.userThemesDir(context),
-            "$GUEST_HOME/.config/omarchy/backgrounds" to LauncherData.userBackgroundsDir(context),
-        )
 
     /**
      * Android's Chinese, Japanese and Korean font, which the guest has none of (Arch's is ~300 MB).
@@ -94,13 +85,15 @@ class Proot(
         return File(rootfs, guestPath.removePrefix("/"))
     }
 
-    private val visible by lazy { (listOf(rootfs) + binds.map { it.second }).map { it.canonicalFile } }
+    private val canonicalMounts by lazy { (binds + ("" to rootfs)).map { (guest, host) -> guest to host.canonicalFile } }
+
+    private val visible by lazy { canonicalMounts.map { it.second } }
 
     fun guestVisible(real: File) = visible.any { real.startsWith(it) }
 
     private val storageMount get() = File(rootfs, PhoneStorage.GUEST.removePrefix("/"))
 
-    val guestFs by lazy { GuestFs(::hostFile, ::guestVisible) }
+    val guestFs by lazy { GuestFs(::hostFile, { canonicalGuestPath(it, canonicalMounts) }, ::guestVisible) }
 
     /**
      * Where a guest path that Linux or a widget names is on the Android side, as the guest sees it:
@@ -117,7 +110,7 @@ class Proot(
     }
 
     /** Call once, before any guest runs. */
-    fun prepare() {
+    override fun prepare() {
         discardTmp()
         LauncherData.deleteTree(runtimeDir)
         runtimeDir.mkdirs()
@@ -149,11 +142,13 @@ class Proot(
     }
 
     private fun releasePacman() {
-        File(rootfs, "var/lib/pacman/db.lck").delete()
+        val lock = PacmanRepair.lock(rootfs)
+        if (lock.exists()) PacmanRepair.expectInstalled(rootfs)
+        lock.delete()
         Pacman.dropUnfinished(File(rootfs, "var/lib/pacman/local")).takeIf { it.isNotEmpty() }?.let { Log.w("proot", "unfinished pacman entries dropped: $it") }
     }
 
-    fun stop() {
+    override fun stop() {
         stopped = true
         killAll()
         releasePacman()
@@ -233,7 +228,7 @@ class Proot(
      * they go too, found by their executable, proot's loader. Our own
      * processes are the only ones whose /proc entries we can read.
      */
-    fun killAll() {
+    override fun killAll() {
         val proot = File(nativeDir, "libproot.so").path
         val loader = File(nativeDir, "libproot-loader.so").path
         for (dir in File("/proc").listFiles().orEmpty()) {

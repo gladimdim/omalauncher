@@ -9,7 +9,6 @@ import androidx.annotation.StringRes
 import dev.omalauncher.R
 import dev.omalauncher.system.CountingInputStream
 import dev.omalauncher.storage.LauncherData
-import dev.omalauncher.widgets.lang.hex
 import dev.omalauncher.net.openHttp
 import dev.omalauncher.upgrade.Provisioner
 import dev.omalauncher.upgrade.StepJournal
@@ -25,8 +24,7 @@ import java.io.BufferedInputStream
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
-import java.security.DigestInputStream
-import java.security.MessageDigest
+import java.nio.file.Files
 import java.util.concurrent.TimeUnit
 import java.util.zip.GZIPInputStream
 import kotlin.concurrent.thread
@@ -41,6 +39,8 @@ private const val TARBALL = "ArchLinuxARM-aarch64-latest.tar.gz"
  */
 val linuxSupported: Boolean
     get() = android.os.Build.SUPPORTED_64_BIT_ABIS.orEmpty().contains("arm64-v8a")
+
+private const val MAX_SIGNATURE = 8192
 
 private const val NETWORK_TRIES = 3
 
@@ -62,25 +62,8 @@ private fun Throwable.outOfSpace() =
 
 private fun gigabytes(bytes: Long) = "%.1f GB".format(bytes / 1e9)
 
-private val PACKAGES =
-    listOf(
-        "foot", "ttf-dejavu", "btop", "fastfetch", "ttf-jetbrains-mono", "ttf-nerd-fonts-symbols-mono",
-        "neovim", "starship", "eza", "bat", "fd", "ripgrep", "fzf", "zoxide", "tmux", "gum", "jq", "tealdeer",
-        "man-db", "less", "dua-cli", "inxi", "whois", "git", "bash-completion", "pulseaudio", "pulseaudio-alsa", "micro",
-        // What scripts and the Arch wiki take for granted: `hostname`, and `sudo -u` to run a service as its own user
-        // (`su postgres` says the account expired, as Arch locks system accounts).
-        "inetutils", "sudo",
-    )
-
-/** Omarchy's Winamp-style player; not in Arch's ARM repos, but upstream ships an arm64 build. */
-private const val CLIAMP_VERSION = "v2.3.0"
-private const val CLIAMP_URL = "https://github.com/bjarneo/cliamp/releases/download/$CLIAMP_VERSION/cliamp-linux-arm64"
-private const val CLIAMP_SHA256 = "827b4aa879feecab33ea621dc1460c60ffa765c210b5046d679ce5a4073d2b32"
-
 /** Firmware and kernel modules are useless under proot; pacman never unpacks them. */
 private const val NO_EXTRACT = "NoExtract = usr/lib/firmware/* usr/lib/modules/*"
-
-val CORE_PACKAGES = PACKAGES.toSet()
 
 enum class Stage(
     @StringRes val label: Int,
@@ -131,13 +114,13 @@ class Bootstrap(
     private val agents: AgentStore,
     private val pacman: Pacman,
     private val provisioner: Provisioner,
-) {
+) : LinuxSetup {
     private val _state = MutableStateFlow<LinuxState>(LinuxState.Checking)
     val state = _state.asStateFlow()
 
-    val isInstalled get() = _state.value == LinuxState.Installed
+    override val isInstalled get() = _state.value == LinuxState.Installed
 
-    val wanted get() = journal.setupComplete || choiceFile.exists()
+    override val wanted get() = journal.setupComplete || choiceFile.exists()
 
     private val _updates = MutableStateFlow<JobState>(JobState.Idle)
     val updates = _updates.asStateFlow()
@@ -173,9 +156,10 @@ class Bootstrap(
             Step("no-kernel-1", Stage.Configure, R.string.linux_step_no_kernel, network = false) {
                 guest("pacman -Rdd --noconfirm linux-aarch64 \$(pacman -Qq | grep ^linux-firmware); true")
             },
-            Step("packages-2", Stage.Packages, R.string.linux_step_packages, network = true) {
+            Step(CorePackages.STEP, Stage.Packages, R.string.linux_step_packages, network = true) {
                 try {
-                    guest(pacmanInstall(PACKAGES, refresh = true))
+                    val packages = if (journal.ranAny("packages-")) pacman.withoutRemoved(CorePackages.ALL) else CorePackages.ALL
+                    proot.withPacman({ if (log.add(it)) report(stage, step) }) { guest(pacmanInstall(packages, refresh = true)) }
                 } catch (e: IllegalStateException) {
                     if (Mirrors.downloadFailed(log.toList())) {
                         Mirrors.rotate(proot.rootfs, log.toList())
@@ -184,8 +168,8 @@ class Bootstrap(
                     throw e
                 }
             },
+            Step("opencode-npm-options-1", Stage.Configure, R.string.linux_step_configure, network = false) { dropOpenCodeNpmOptions() },
             Step("keymap-1", Stage.Packages, R.string.linux_step_keymap, network = false, isDone = { proot.keymap.exists() }) { compileKeymap() },
-            Step("cliamp-$CLIAMP_VERSION", Stage.Packages, R.string.linux_step_cliamp, network = true) { installCliamp() },
         )
 
     private fun Step.done() = isDone?.invoke() ?: (id in journal)
@@ -203,7 +187,7 @@ class Bootstrap(
         run()
     }
 
-    suspend fun run() =
+    override suspend fun run() =
         withContext(Dispatchers.IO) {
             try {
                 when {
@@ -226,7 +210,7 @@ class Bootstrap(
             }
         }
 
-    fun installedWhileStopped(): Boolean {
+    override fun installedWhileStopped(): Boolean {
         if (!journal.setupComplete) return false
         _state.value = LinuxState.Installed
         return true
@@ -242,7 +226,7 @@ class Bootstrap(
      * Stops an install that hasn't completed: the download and the unpack stop at their next block. The caller kills
      * guest commands, waits for [run] to return, then calls [remove]. False when there's nothing to cancel.
      */
-    fun cancel(): Boolean {
+    override fun cancel(): Boolean {
         if (!cancellable) return false
         cancelled = true
         connection?.disconnect()
@@ -253,7 +237,7 @@ class Bootstrap(
         if (cancelled) throw CancellationException("cancelled")
     }
 
-    suspend fun install(picked: List<Agent>) {
+    override suspend fun install(picked: List<Agent>) {
         // The screens don't offer it; this keeps a 32-bit device from downloading a rootfs it can't run.
         if (!linuxSupported) return
         choose(picked)
@@ -264,7 +248,7 @@ class Bootstrap(
      * Deletes the rootfs and what we recorded about it. Callers stop guest
      * processes first. Launcher data (themes, widgets) lives outside it and stays.
      */
-    suspend fun remove() =
+    override suspend fun remove() =
         withContext(Dispatchers.IO) {
             _state.value = LinuxState.Removing
             backlog = emptyList()
@@ -381,6 +365,7 @@ class Bootstrap(
             } catch (e: Exception) {
                 throw if (e.outOfSpace()) outOfSpace(e) else e
             }
+        verify(tarball)
         try {
             extract(tarball)
         } catch (e: Exception) {
@@ -392,6 +377,41 @@ class Bootstrap(
             throw e
         }
         tarball.delete()
+        cachedSignature.delete()
+    }
+
+    private val cachedSignature get() = File(context.cacheDir, "$TARBALL.sig")
+
+    private fun verify(tarball: File) {
+        val downloaded = tarball.parentFile == context.cacheDir
+        val signature =
+            cachedSignature.takeIf { downloaded && it.exists() }?.let { OpenPgpSignature.parse(it.readBytes()) }
+                ?: checkNotNull(OpenPgpSignature.parse(fetchSignature(ROOTFS_URL))) { text(R.string.linux_error_not_verified) }
+        if (tarball.inputStream().use { signature.matches(it, ArchLinuxArmKey.key, ::checkCancelled) }) return
+        if (downloaded) {
+            tarball.delete()
+            cachedSignature.delete()
+        }
+        throw NoRetry(text(R.string.linux_error_not_verified))
+    }
+
+    private fun fetchSignature(imageUrl: String): ByteArray {
+        val conn = openHttp("$imageUrl.sig")
+        try {
+            if (conn.responseCode !in 200..299) error(text(R.string.linux_error_http, conn.responseCode))
+            return conn.inputStream.use { input ->
+                val file = ByteArray(MAX_SIGNATURE)
+                var size = 0
+                while (size < file.size) {
+                    val n = input.read(file, size, file.size - size)
+                    if (n < 0) break
+                    size += n
+                }
+                file.copyOf(size)
+            }
+        } finally {
+            conn.disconnect()
+        }
     }
 
     private fun requireSpace(bytes: Long) {
@@ -441,6 +461,9 @@ class Bootstrap(
         }
         val resumed = conn.responseCode == HttpURLConnection.HTTP_PARTIAL
         if (conn.responseCode !in 200..299) error(text(R.string.linux_error_http, conn.responseCode))
+        val signature = fetchSignature(conn.url.toString())
+        checkNotNull(OpenPgpSignature.parse(signature)) { text(R.string.linux_error_not_verified) }
+        cachedSignature.writeBytes(signature)
         val start = if (resumed) have else 0L
         val total = conn.contentLengthLong.let { if (it > 0) it + start else -1L }
         (conn.getHeaderField("ETag") ?: conn.getHeaderField("Last-Modified"))?.let(validator::writeText) ?: validator.delete()
@@ -546,6 +569,14 @@ class Bootstrap(
         if (runCatching { file.readText() }.getOrDefault("").isBlank()) file.writeText(java.util.UUID.randomUUID().toString().replace("-", "") + "\n")
     }
 
+    private fun dropOpenCodeNpmOptions() {
+        val config = File(proot.home, MISE_GLOBAL_CONFIG)
+        if (!config.isFile || Files.isSymbolicLink(config.toPath())) return
+        val text = config.readText()
+        val fixed = withoutOpenCodeNpmOptions(text)
+        if (fixed != text) writeAtomically(config, fixed.toByteArray())
+    }
+
     private fun compileKeymap() {
         guest(
             "xkbcli compile-keymap --layout us > /tmp/keymap.xkb || " +
@@ -553,39 +584,6 @@ class Bootstrap(
         )
         // Clients mmap the keymap and parse it as a C string.
         writeAtomically(proot.keymap, proot.hostFile("/tmp/keymap.xkb").readBytes() + 0)
-    }
-
-    /**
-     * Streamed to disk and hashed on the way: the binary is ~36 MB, and holding it while a buffer
-     * doubles needs more heap than small phones give an app (48 MB on a 2 GB Android 10 device).
-     */
-    private fun installCliamp() {
-        val target = File(proot.rootfs, "usr/local/bin/cliamp")
-        val tmp = File(target.parentFile, ".cliamp.download")
-        val digest = MessageDigest.getInstance("SHA-256")
-        val conn = openHttp(CLIAMP_URL, connectTimeout = 10_000, readTimeout = 20_000)
-        try {
-            conn.useCaches = false
-            if (conn.responseCode != 200) throw IOException("HTTP ${conn.responseCode} for $CLIAMP_URL")
-            target.parentFile?.mkdirs()
-            DigestInputStream(conn.inputStream, digest).use { input ->
-                tmp.outputStream().use { out ->
-                    input.copyTo(out, 1 shl 16)
-                    out.fd.sync()
-                }
-            }
-        } finally {
-            conn.disconnect()
-        }
-        if (digest.digest().hex() != CLIAMP_SHA256) {
-            tmp.delete()
-            error(text(R.string.linux_error_cliamp_mismatch, CLIAMP_VERSION))
-        }
-        tmp.setExecutable(true, false)
-        if (!tmp.renameTo(target)) {
-            tmp.delete()
-            error(text(R.string.linux_error_cant_replace, target))
-        }
     }
 
     /**

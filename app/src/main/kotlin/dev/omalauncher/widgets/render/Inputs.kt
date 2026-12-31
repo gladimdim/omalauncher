@@ -1,5 +1,7 @@
 package dev.omalauncher.widgets.render
 
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
@@ -29,6 +31,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInputModeManager
@@ -49,10 +52,11 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.omalauncher.ui.LauncherStyle
-import dev.omalauncher.ui.Palette
+import dev.omalauncher.theme.LauncherStyle
+import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.home.TileField
 import dev.omalauncher.ui.keyStepped
+import dev.omalauncher.ui.laysOutTextBeforeKeys
 import dev.omalauncher.ui.leavesUpDown
 import dev.omalauncher.widgets.lang.Null
 import dev.omalauncher.widgets.lang.Num
@@ -74,7 +78,7 @@ internal fun SliderNode(
     val step = p.observe("step")?.num()?.takeIf { it > 0 }
     val live = p.observe("live")?.truthy == true
     val value = p.observe("value")?.num()
-    val color = p.color("color") { Palette.accent }
+    val color = p.color("color") { Palette.themeAccent }
     val track = p.color("track") { Palette.surface }
     val onChange = p.el.handlers["onChange"]
 
@@ -178,8 +182,8 @@ internal fun InputNode(
     mod: Modifier,
     sized: Boolean,
 ) {
-    val given = p.observe("text").textOrNull()
-    val placeholder = p.observe("placeholder")?.toString().orEmpty()
+    val given = p.observe("text") { it.textOrNull() }
+    val placeholder = p.observe("placeholder") { it.toString() }.orEmpty()
     val clear = p.observe("clear")?.truthy == true
     val underline = p.observe("underline")?.truthy != false
     val password = p.observe("password")?.truthy == true
@@ -188,12 +192,13 @@ internal fun InputNode(
     val color = p.color("color") { Palette.foreground }
     val style =
         WidgetMono.copy(fontFamily = fontFamily(p.observe("font"), p.inst)).let { mono ->
-            p.observe("fontSize")?.num()?.let { mono.copy(fontSize = it.sp) } ?: mono
+            textUnit(p.observe("fontSize"))?.let { mono.copy(fontSize = it) } ?: mono
         }
     val onChange = p.el.handlers["onChange"]
     val onSubmit = p.el.handlers["onSubmit"]
     val focus = LocalFocusManager.current
     val inputMode = LocalInputModeManager.current
+    val claim = LocalLongPressClaim.current?.takeIf { LocalLongPress.current }
     val want = LocalInputFocus.current && p.observe("focus")?.truthy == true
     val requester = remember { FocusRequester() }
     LaunchedEffect(want) { if (want) requester.requestFocus() }
@@ -224,6 +229,27 @@ internal fun InputNode(
             onValueChange = ::edit,
             modifier =
                 (if (sized) mod else mod.fillMaxWidth())
+                    .laysOutTextBeforeKeys()
+                    // Compose's BasicTextField consumes long-presses on Main before onLongPress can claim them (#454).
+                    .then(
+                        if (claim == null) {
+                            Modifier
+                        } else {
+                            Modifier.pointerInput(claim) {
+                                awaitEachGesture {
+                                    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                                    val held =
+                                        withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                                            while (true) {
+                                                val c = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull
+                                                if (!c.pressed || (c.position - down.position).getDistance() > viewConfiguration.touchSlop) return@withTimeoutOrNull
+                                            }
+                                        } == null
+                                    if (held) claim.claim()
+                                }
+                            }
+                        },
+                    )
                     .then(if (multiLine) Modifier.leavesFromEdgeLines { layout to field.selection } else Modifier.leavesUpDown())
                     // Compose's field of more lines takes a keyboard's Enter as a new line, never as the keyboard's action.
                     .onPreviewKeyEvent { e ->
@@ -246,13 +272,13 @@ internal fun InputNode(
                     .drawBehind {
                         if (!underline) return@drawBehind
                         val w = 1.dp.toPx()
-                        drawRect(if (focused) Palette.accent else Palette.border, Offset(0f, size.height - w), Size(size.width, w))
+                        drawRect(if (focused) Palette.themeAccent else Palette.border, Offset(0f, size.height - w), Size(size.width, w))
                     },
             singleLine = !multiLine,
             maxLines = lines,
             onTextLayout = { layout = it },
             textStyle = style.copy(color = color()),
-            cursorBrush = SolidColor(Palette.accent),
+            cursorBrush = SolidColor(Palette.themeAccent),
             keyboardOptions =
                 KeyboardOptions(
                     keyboardType = if (password) KeyboardType.Password else KeyboardType.Unspecified,
@@ -263,7 +289,7 @@ internal fun InputNode(
                 KeyboardActions(onAny = { submit() }),
             decorationBox = { inner ->
                 Box(Modifier.padding(vertical = 6.dp)) {
-                    if (field.text.isEmpty()) BasicText(placeholder, style = style, maxLines = lines, color = ColorProducer { Palette.muted })
+                    if (field.text.isEmpty()) BasicText(placeholder, style = style, maxLines = lines, color = ColorProducer { Palette.themeMuted })
                     inner()
                 }
             },

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tiling_setup_title">設定平鋪</string>
+    <string name="tiling_setup_intro">平鋪桌面透過一個具有 android 偵錯權限的小助手將應用程式開啟為視窗。設定只需一次，約一分鐘。</string>
+    <string name="tiling_setup_unsupported">平鋪桌面需要 android 13 或更新版本</string>
+    <string name="tiling_setup_allow">允許</string>
+    <string name="tiling_setup_try_again">再試一次</string>
+    <string name="tiling_setup_about_phone">關於手機</string>
+    <string name="tiling_setup_open_developer">開發人員選項</string>
+    <string name="tiling_setup_open_accessibility">無障礙</string>
+    <string name="tiling_setup_notifications">允許通知</string>
+    <string name="tiling_setup_notifications_text">配對碼要在通知中輸入：一離開 android 的設定，配對碼就會失效</string>
+    <string name="tiling_setup_local_network">允許區域網路</string>
+    <string name="tiling_setup_local_network_text">沒有它，android 17 會對啟動器隱藏這部手機自己的偵錯連接埠</string>
+    <string name="tiling_setup_developer">開發人員選項</string>
+    <string name="tiling_setup_developer_text">在「關於手機」中連續點按「版本號碼」七次（三星：在「軟體資訊」下 · 小米：改為點按「OS 版本」）</string>
+    <string name="tiling_setup_debugging">無線偵錯</string>
+    <string name="tiling_setup_debugging_text">連接 wi-fi。然後在「開發人員選項」中開啟「無線偵錯」並允許在此網路上使用</string>
+    <string name="tiling_setup_debugging_again_text">「無線偵錯」已關閉：在「開發人員選項」中開啟它，助手就會啟動</string>
+    <string name="tiling_setup_pair">配對</string>
+    <string name="tiling_setup_pair_text">1. 在「開發人員選項」中點按「無線偵錯」文字（不是開關）
+2. 點按「使用配對碼配對裝置」，記下六位數字
+3. 通知會詢問這六位數字：打開它並輸入。在此之前請留在 android 的設定中：離開會讓配對碼失效</string>
+    <string name="tiling_setup_pair_waiting">正在等待配對對話方塊…</string>
+    <string name="tiling_setup_pair_found">已找到配對對話方塊 · 在通知中輸入配對碼</string>
+    <string name="tiling_setup_pairing">正在配對…</string>
+    <string name="tiling_setup_pair_wrong">配對碼未被接受 · 再次點按「使用配對碼配對裝置」取得新的配對碼</string>
+    <string name="tiling_setup_pair_again">這部手機不再接受啟動器的金鑰 · 請再配對一次</string>
+    <string name="tiling_setup_pair_failed">配對失敗 · 再次點按「使用配對碼配對裝置」</string>
+    <string name="tiling_setup_helper">視窗助手</string>
+    <string name="tiling_setup_helper_starting">正在啟動…</string>
+    <string name="tiling_setup_helper_silent">助手已啟動但沒有回應</string>
+    <string name="tiling_setup_helper_failed">無法啟動助手</string>
+    <string name="tiling_setup_keys">鍵盤快速鍵</string>
+    <string name="tiling_setup_keys_starting">正在開啟…</string>
+    <string name="tiling_setup_keys_manual">android 未開啟它們。請在「無障礙」→「已下載的應用程式」中開啟 Tiling desktop shortcuts（若呈灰色：應用程式資訊 → ⋮ → 允許受限制的設定）</string>
+    <string name="tiling_setup_done">一切就緒 · 連接實體鍵盤，桌面就會啟動</string>
+    <string name="tiling_setup_done_keyboard">一切就緒 · 桌面已準備好</string>
+    <string name="tiling_setup_done_restart">「USB 偵錯」現在也已開啟：wi-fi 中斷時它能讓助手繼續執行。手機重新啟動後，啟動器會在你允許過的 wi-fi 上短暫開啟「無線偵錯」以重新啟動助手。</string>
+    <string name="tiling_setup_done_restart_by_hand">手機重新啟動後，開啟一次「無線偵錯」，助手就會重新啟動</string>
+    <string name="tiling_setup_channel">平鋪設定</string>
+    <string name="tiling_setup_channel_progress">平鋪設定進度</string>
+    <string name="tiling_setup_note_wait">正在設定平鋪</string>
+    <string name="tiling_setup_note_wait_text">在「無線偵錯」中點按「使用配對碼配對裝置」</string>
+    <string name="tiling_setup_note_code">輸入配對碼</string>
+    <string name="tiling_setup_note_code_text">android 正在顯示的六位數字</string>
+    <string name="tiling_setup_note_code_action">輸入配對碼</string>
+    <string name="tiling_setup_note_code_label">配對碼</string>
+    <string name="tiling_setup_note_pairing">正在配對…</string>
+    <string name="tiling_setup_note_starting">正在啟動視窗助手…</string>
+    <string name="tiling_setup_note_wrong">配對碼未被接受</string>
+    <string name="tiling_setup_note_wrong_text">再次點按「使用配對碼配對裝置」取得新的配對碼</string>
+    <string name="tiling_setup_note_ready">平鋪已就緒</string>
+    <string name="tiling_setup_note_ready_text">連接實體鍵盤，桌面就會啟動</string>
+    <string name="tiling_setup_note_unfinished">已配對，但視窗助手未啟動</string>
+    <string name="tiling_setup_note_unfinished_text">點按以完成設定</string>
+    <string name="tiling_setup_note_stop">停止</string>
+</resources>

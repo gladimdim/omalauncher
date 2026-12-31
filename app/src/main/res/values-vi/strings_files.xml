@@ -18,7 +18,7 @@
     <string name="files_no_phone_folders">chưa có thư mục điện thoại: thêm từ menu</string>
     <string name="files_place_system">hệ thống</string>
     <string name="files_search">tìm kiếm</string>
-    <string name="files_more">thêm</string>
+    <string name="files_more">khác</string>
     <string name="files_new_file">tệp mới</string>
     <string name="files_new_folder">thư mục mới</string>
     <string name="files_hide_hidden">ẩn tệp ẩn</string>
@@ -44,7 +44,6 @@
     <string name="files_edit">chỉnh sửa</string>
     <string name="files_open_with">mở bằng…</string>
     <string name="files_share">chia sẻ</string>
-    <string name="files_cancel">hủy</string>
     <string name="files_move_here">di chuyển tới đây</string>
     <string name="files_paste_here">dán vào đây</string>
 
@@ -73,7 +72,7 @@
     <string name="editor_key_undo">hoàn tác</string>
     <string name="editor_key_redo">làm lại</string>
     <string name="editor_home_title">trình chỉnh sửa</string>
-    <string name="editor_new">mới</string>
+    <string name="editor_new">tạo</string>
     <string name="editor_browse">duyệt tệp</string>
     <string name="editor_recent">gần đây</string>
     <string name="editor_recent_empty">Tệp bạn chỉnh sửa sẽ hiện ở đây.</string>
@@ -87,12 +86,18 @@
     <!-- The leading spaces line it up with the agents above it. -->
     <string name="prompt_manage_agents">"  quản lý tác nhân…"</string>
 
-    <!-- Speech input errors, in the prompt bar and to widgets. -->
-    <string name="prompt_speech_no_recognizer">điện thoại không có trình nhận dạng giọng nói</string>
-    <string name="prompt_speech_refused">trình nhận dạng giọng nói của điện thoại không cho ứng dụng khác sử dụng</string>
-    <string name="prompt_speech_failed">lỗi nhận dạng giọng nói (%1$d)</string>
-    <string name="prompt_speech_language">không hỗ trợ giọng nói cho ngôn ngữ này</string>
-    <string name="prompt_speech_not_downloaded">chưa tải xuống gói giọng nói cho ngôn ngữ này trên điện thoại</string>
-    <string name="prompt_speech_mic_permission">cần quyền dùng micrô</string>
-    <string name="prompt_speech_network">nhận dạng giọng nói cần kết nối mạng</string>
+    <string name="editor_changed">%1$s đã thay đổi</string>
+    <string name="editor_changed_message">Một chương trình khác đã thay đổi tệp này sau khi bạn mở. Ghi đè sẽ làm mất những thay đổi đó, tải lại sẽ bỏ thay đổi của bạn.</string>
+    <string name="editor_overwrite">ghi đè</string>
+    <string name="editor_reload">tải lại</string>
+    <string name="files_exists">%1$s đã tồn tại</string>
+    <string name="files_invalid_name">tên không hợp lệ</string>
+    <string name="files_into_itself">không thể đặt thư mục vào trong chính nó</string>
+    <string name="files_phone_folder_itself">bản thân thư mục điện thoại được thêm và gỡ trong cài đặt (quyền)</string>
+    <string name="files_phone_folder_needed">thêm thư mục điện thoại trong cài đặt (quyền); tệp nằm trong các thư mục đó</string>
+    <string name="files_cant_create">không tạo được %1$s</string>
+    <string name="files_cant_delete">không xóa được %1$s</string>
+    <string name="files_outside_linux">liên kết dẫn ra ngoài Linux</string>
+    <string name="files_gone">%1$s không còn ở đó</string>
+    <string name="files_not_copyable">%1$s không phải là tệp hay thư mục</string>
 </resources>

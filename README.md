@@ -112,30 +112,49 @@ window opens as its own Android task, with its own card in Recents.
 
 <a href="https://play.google.com/store/apps/details?id=dev.omalauncher"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" height="80"></a>
 
-![The home screen in twelve Omarchy themes, each with different widgets](art/collage.png)
+<p>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/01.png" width="24%" alt="The manga face">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/02.png" width="24%" alt="Arch Linux widgets and a terminal tile in Aetheria">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/03.png" width="24%" alt="A rocket-launch home screen in Redshift">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/04.png" width="24%" alt="Coding agent widgets in Tokyo Night">
+</p>
 
 <p>
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/01.png" width="24%" alt="Screenshot">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/02.png" width="24%" alt="Screenshot">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/03.png" width="24%" alt="Screenshot">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/04.png" width="24%" alt="Screenshot">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/05.png" width="24%" alt="Vantablack">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/06.png" width="24%" alt="Voice: talk to your coding agent">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/07.png" width="24%" alt="The terminal">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/08.png" width="24%" alt="The widget store">
 </p>
 
 - **Themes**: all 23 Omarchy themes, with their wallpapers, applied to the
   launcher and to the Linux apps, plus the community themes from
-  [omarchy.org/themes](https://omarchy.org/themes/), or your own in
+  [themes.omarchy.org](https://themes.omarchy.org/), or your own in
   `~/.config/omarchy/themes`
 - **Widgets** written in OWL, a small declarative language you can edit on the
-  phone, plus a [widget store](https://github.com/SimonSchubert/omarchy-widgets)
+  phone; so are full-page faces, apps and games, panels, the app drawer and
+  animated wallpapers. A [store](https://github.com/SimonSchubert/omarchy-widgets)
+  has reviewed ones
 - **Linux, optional**: pacman and the AUR, Linux apps in their own windows,
   terminal widgets, a file manager, and opt-in GPU acceleration on Mali and Adreno 6xx+ GPUs
 - **Coding agents**: the bar at the bottom sends a prompt to Claude Code, Codex,
-  Copilot, opencode and others, which open in a terminal
+  Copilot, OpenCode and others, which open in a terminal. They know the phone
+  they run on, and [can change the launcher](#coding-agents-on-the-phone)
+- **Voice**: talk to your agent and hear it answer, also over other apps when
+  Omalauncher is the phone's assistant
 - No account, no ads, no tracking
 
 Needs Android 10 or newer. Linux needs a 64-bit arm64 device; on 32-bit Android TVs
 and boxes, and anywhere without Linux, the launcher still has the themes, wallpapers,
 Android apps and the widgets that don't run commands.
+
+## Omaracle: only the voice agent
+
+Omaracle is Omalauncher's voice agent as an app of its own, for any home screen:
+you talk to a coding agent that runs in Linux on the phone, also from a popup
+over other apps when it is the phone's assistant, and it uses your apps when you
+let it. It has a repository of its own,
+[omaracle-android](https://github.com/SimonSchubert/omaracle-android), with its
+releases.
 
 ## Using it
 
@@ -144,14 +163,36 @@ coding agents. Focusing it opens the list of Linux and Android apps; typing
 narrows the list, and Enter opens the highlighted app or sends the text to the
 agent. Short queries that name an app open it, sentences go to the agent; Tab
 and the arrow keys move the highlight. Tap the agent's name to pick another
-installed one; the choice is saved in `~/.config/omalauncher/agent`. Hold the mic to talk and release to send, or tap it to dictate
-into the field. Speech is recognized by Android (on the device when the phone
-supports it), so only text reaches Linux.
+installed one; the choice is saved in `~/.config/omalauncher/agent`. Tap the
+voice button for a spoken conversation with the agent, or hold it to say one
+prompt and release to send; with an agent Voice can't talk to, a tap dictates
+into the field. Speech is recognized by Android, or by Parakeet on the phone if
+you download it in Voice's settings, so only text reaches Linux.
 
 The app drawer is a widget too, `drawer.owl` in the widgets folder, so an
 agent can rewrite it. Here Grok sorts it into folders:
 
 <img src="art/drawer-folders.webp" width="360" alt="Grok rewrites drawer.owl, and the app drawer opens sorted into folders">
+
+### Coding agents on the phone
+
+Settings installs the agents (Claude Code, Codex, OpenCode, Grok, Copilot and
+more). Each session starts with instructions the launcher writes and keeps up to
+date, so you can ask for a widget, a game, a theme or a tidier home without
+explaining the phone first. What an agent, or you, works with in Linux:
+
+| Path or command | What it is |
+| --- | --- |
+| `~/.config/omalauncher/AGENTS.md` | the guide to this Linux, the launcher and the phone; `~/AGENTS.md` and `~/CLAUDE.md` are copies you can edit |
+| `~/.config/omalauncher/widgets/` | widgets, faces, apps, panels, the drawer and wallpapers (`.owl`), with the language's docs in `README.md` and `docs/`, and `examples/` |
+| `~/.config/omalauncher/style/style.toml` | the look and the gestures; `defaults.toml` lists every setting |
+| `~/.config/omalauncher/home/layout.toml` | what's on home, and where |
+| `~/.config/omarchy/themes/<name>/` | your own themes |
+| `owl-check <file>` | a widget's errors, and a picture of it with live data |
+| `owl-send <file> set <state> <value>` | changes a running widget from a script; `refresh` runs its sources |
+| `omalauncher` | the phone: see below |
+
+A saved widget, style or layout shows on the phone within a second.
 
 ### The `omalauncher` command
 
@@ -161,6 +202,8 @@ Scripts and agents in Linux reach the phone through `omalauncher`:
 omalauncher location          # approximate {lat, lon, accuracy, time}
 omalauncher calendar 7        # the events of the next 7 days (14 if not given)
 omalauncher battery           # level, charging, temperature, health...
+omalauncher environment       # air pressure, altitude, light, temperature, humidity, where the phone has the sensor
+omalauncher steps             # the steps walked today
 omalauncher airpods anc       # the connected AirPods: read them, or change a mode or setting
 omalauncher notify "build done" "all tests passed"
 omalauncher share report.pdf  # Android's share sheet, for you to pick an app
@@ -169,21 +212,37 @@ omalauncher ls Camera         # what's in one
 omalauncher get Camera/IMG_1.jpg .          # copy from one into Linux
 omalauncher put report.pdf Documents        # and back
 omalauncher pick              # Android's file picker; what you pick is copied to ~/Downloads
-omalauncher devices          # the other phones and Omarchy computers that sync with this one
+omalauncher devices           # the other phones and Omarchy computers that sync with this one
+omalauncher devices sync Laptop theme off   # what syncs with one; also connect, disconnect
+omalauncher-sync call widgets # a request to a device this phone follows
+omalauncher screen            # what's on the screen; shot, open, tap, scroll, type, notifications, wait… (GitHub/F-Droid build)
 omalauncher version           # the launcher's version and the commands it has
 ```
 
 It prints JSON and only uses what the launcher was already allowed: it never
 asks for a permission itself. Exit codes: 1 nothing to say (no location fix
-yet, no AirPods connected), 2 wrong arguments, 3 the launcher isn't allowed
-it, 4 the launcher isn't running or didn't answer. `omalauncher --help` has the details. The
-coding agents are told about it, so you can ask one to tell you when a long
-task is done. `phone`, its name before 0.20, still works.
+yet, no AirPods connected, no such file), 2 wrong arguments, 3 the launcher
+isn't allowed it, 4 the launcher isn't running or didn't answer.
+`omalauncher --help` has the details. The coding agents are told about it, so
+you can ask one to tell you when a long task is done. The Play build doesn't
+count steps. `phone`, its name before 0.20, still works.
+
+`omalauncher screen` needs the build from GitHub or F-Droid and "screen lock
+and agents" on in settings › permissions, an accessibility service Google Play
+doesn't allow. With it an agent reads the screen and takes screenshots, and taps
+and types in an app after you allow that app on a card that comes up. While a
+voice conversation is going, its bubble then also floats over other apps: tap
+to talk, hold to go back to the conversation, drag it onto the × to end it.
 
 ### Phone files
 
-The launcher asks for no storage permission. Linux has `/sdcard`, but Android
-shows it only the files Linux saved there itself: what it puts in
+Linux has the phone's storage at `/sdcard`. In the build from GitHub or F-Droid,
+turn on "all files" in settings, permissions, and it holds every file on it, for
+Files, agents, widgets and scripts (Android 11 and newer; not memory cards).
+Android keeps `/sdcard/Android/data` closed even then.
+
+Without it, and in the Play build, which can't ask for it, Android shows
+`/sdcard` only the files Linux saved there itself: what it puts in
 `/sdcard/Download` or `/sdcard/Documents` (pictures in `/sdcard/Pictures`), your
 other apps see too (Android 11 and newer). For your own photos, downloads and
 documents, add folders at the top of settings, permissions, in Android's folder
@@ -206,7 +265,7 @@ click, drag scrolls; apps with touch support (foot, GTK) get real touch.
 | --- | --- | --- |
 | Super+D | home | the app drawer |
 | Super+T | home | a terminal |
-| Super+Down | home | the swipe-down panel |
+| Super+Down | home | what swiping down opens |
 | Super+1..9 | home | home pages |
 | Super+W | Linux window | close it |
 | Super+Esc, gamepad B | Linux window, terminal tile | leave it without closing it, since Esc itself is theirs (the gamepad's buttons stay the launcher's) |
@@ -227,9 +286,10 @@ itself, so Omarchy's Super+Space and Super+Enter can't be used.
 
 ```sh
 ./scripts/fetch-proot.sh          # Termux's proot, built with patches/proot -> app/src/main/jniLibs (needs bsdtar, python3)
+./scripts/fetch-ghostty-vt.sh     # libghostty-vt, the built-in terminal's engine
 JAVA_HOME=<JDK 17> ./scripts/fetch-sherpa.sh  # sherpa-onnx, voice's speech recognition -> app/libs (needs unzip)
 ./gradlew :app:installFossDebug
-# optional: skip the 830 MB download on the device
+# optional: skip the 830 MB download on the device; only the current image passes the signature check
 adb push ArchLinuxARM-aarch64-latest.tar.gz /sdcard/Android/data/dev.omalauncher/files/
 ```
 
@@ -241,6 +301,9 @@ In debug builds you can launch guest commands with
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the compositor, rendering, GPU
   acceleration, and how updates reach existing installs
+- [docs/wayland-in-kotlin.md](docs/wayland-in-kotlin.md): how the Wayland
+  compositor works, in depth
+- [docs/translations.md](docs/translations.md): tone and terms of each language
 - [docs/RELEASING.md](docs/RELEASING.md): Play releases and store assets
 - [app/src/main/assets/widgets/README.md](app/src/main/assets/widgets/README.md):
   the widget language
@@ -254,7 +317,10 @@ In debug builds you can launch guest commands with
 - `art/`: SVG masters for the app, agent and store icons
 - `store/`: Play listing sources (screenshot frames, privacy policy)
 - `fastlane/`: the Play listing and the upload lanes
-- `scripts/`: fetching proot and theme colors, rendering icons, screenshots and widget previews
+- `scripts/`: fetching proot, the other native libraries and theme colors, working a debug build on a device
+  (`dev.sh`), rendering icons, screenshots and widget previews
+- `patches/`: our changes to proot
+- `docs/`: how it works, and design plans of features that have landed
 
 ## License
 

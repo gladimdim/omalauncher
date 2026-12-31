@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tiling_setup_title">ตั้งค่าไทลิ่ง</string>
+    <string name="tiling_setup_intro">เดสก์ท็อปไทลิ่งเปิดแอปเป็นหน้าต่างผ่านตัวช่วยเล็กๆ ที่มีสิทธิ์ดีบัก ตั้งค่าเพียงครั้งเดียว</string>
+    <string name="tiling_setup_unsupported">เดสก์ท็อปไทลิ่งต้องใช้ android 13 ขึ้นไป</string>
+    <string name="tiling_setup_allow">อนุญาต</string>
+    <string name="tiling_setup_try_again">ลองอีกครั้ง</string>
+    <string name="tiling_setup_about_phone">เกี่ยวกับโทรศัพท์</string>
+    <string name="tiling_setup_open_developer">ตัวเลือกสำหรับนักพัฒนา</string>
+    <string name="tiling_setup_open_accessibility">การเข้าถึง</string>
+    <string name="tiling_setup_notifications">อนุญาตการแจ้งเตือน</string>
+    <string name="tiling_setup_notifications_text">ป้อนรหัสจับคู่ในการแจ้งเตือน: android จะยกเลิกรหัสทันทีที่ออกจากการตั้งค่า</string>
+    <string name="tiling_setup_local_network">อนุญาตเครือข่ายท้องถิ่น</string>
+    <string name="tiling_setup_local_network_text">หากไม่อนุญาต android 17 จะซ่อนพอร์ตดีบักของเครื่อง</string>
+    <string name="tiling_setup_developer">ตัวเลือกสำหรับนักพัฒนา</string>
+    <string name="tiling_setup_developer_text">ใน เกี่ยวกับโทรศัพท์ แตะ หมายเลขบิลด์ เจ็ดครั้ง (samsung: ข้อมูลซอฟต์แวร์ · xiaomi: เวอร์ชัน OS)</string>
+    <string name="tiling_setup_debugging">การแก้ไขข้อบกพร่องแบบไร้สาย</string>
+    <string name="tiling_setup_debugging_text">เชื่อมต่อ wi-fi แล้วเปิดการแก้ไขข้อบกพร่องแบบไร้สายในตัวเลือกสำหรับนักพัฒนา</string>
+    <string name="tiling_setup_debugging_again_text">การแก้ไขข้อบกพร่องแบบไร้สายปิดอยู่: เปิดในตัวเลือกสำหรับนักพัฒนา</string>
+    <string name="tiling_setup_pair">จับคู่</string>
+    <string name="tiling_setup_pair_text">1. แตะข้อความ การแก้ไขข้อบกพร่องแบบไร้สาย (ไม่ใช่สวิตช์)
+2. แตะ จับคู่อุปกรณ์ด้วยรหัสจับคู่ และจำเลข 6 หลัก
+3. ป้อนในการแจ้งเตือนโดยไม่ออกจากการตั้งค่า</string>
+    <string name="tiling_setup_pair_waiting">กำลังรอหน้าต่างจับคู่…</string>
+    <string name="tiling_setup_pair_found">พบหน้าต่างจับคู่ · ป้อนรหัสในการแจ้งเตือน</string>
+    <string name="tiling_setup_pairing">กำลังจับคู่…</string>
+    <string name="tiling_setup_pair_wrong">รหัสไม่ถูกต้อง · แตะขอรหัสใหม่</string>
+    <string name="tiling_setup_pair_again">เครื่องไม่รับคีย์เดิมแล้ว · จับคู่อีกครั้ง</string>
+    <string name="tiling_setup_pair_failed">การจับคู่ไม่สำเร็จ · ลองอีกครั้ง</string>
+    <string name="tiling_setup_helper">ตัวช่วยหน้าต่าง</string>
+    <string name="tiling_setup_helper_starting">กำลังเริ่ม…</string>
+    <string name="tiling_setup_helper_silent">ตัวช่วยเริ่มแล้วแต่ไม่ตอบกลับ</string>
+    <string name="tiling_setup_helper_failed">ไม่สามารถเริ่มตัวช่วยได้</string>
+    <string name="tiling_setup_keys">คีย์ลัดคีย์บอร์ด</string>
+    <string name="tiling_setup_keys_starting">กำลังเปิด…</string>
+    <string name="tiling_setup_keys_manual">android ไม่ได้เปิดให้ ให้เปิดที่ การเข้าถึง → แอปที่ดาวน์โหลด → Tiling desktop shortcuts (หากเป็นสีเทา: ข้อมูลแอป → ⋮ → อนุญาตการตั้งค่าที่จำกัด)</string>
+    <string name="tiling_setup_done">พร้อมแล้ว · เชื่อมต่อคีย์บอร์ดเพื่อเริ่มเดสก์ท็อป</string>
+    <string name="tiling_setup_done_keyboard">พร้อมแล้ว · เดสก์ท็อปพร้อมใช้งาน</string>
+    <string name="tiling_setup_done_restart">การดีบัก USB เปิดอยู่ด้วย หลังรีสตาร์ท ลอนเชอร์จะเปิดการดีบักไร้สายชั่วครู่เพื่อเริ่มตัวช่วย</string>
+    <string name="tiling_setup_done_restart_by_hand">หลังรีสตาร์ท ให้เปิดการดีบักไร้สายหนึ่งครั้ง</string>
+    <string name="tiling_setup_channel">ตั้งค่าไทลิ่ง</string>
+    <string name="tiling_setup_channel_progress">ความคืบหน้าการตั้งค่า</string>
+    <string name="tiling_setup_note_wait">กำลังตั้งค่าไทลิ่ง</string>
+    <string name="tiling_setup_note_wait_text">แตะ จับคู่อุปกรณ์ด้วยรหัสจับคู่</string>
+    <string name="tiling_setup_note_code">ป้อนรหัสจับคู่</string>
+    <string name="tiling_setup_note_code_text">เลข 6 หลักที่ android แสดง</string>
+    <string name="tiling_setup_note_code_action">ป้อนรหัส</string>
+    <string name="tiling_setup_note_code_label">รหัสจับคู่</string>
+    <string name="tiling_setup_note_pairing">กำลังจับคู่…</string>
+    <string name="tiling_setup_note_starting">กำลังเริ่มตัวช่วยหน้าต่าง…</string>
+    <string name="tiling_setup_note_wrong">รหัสไม่ถูกต้อง</string>
+    <string name="tiling_setup_note_wrong_text">แตะอีกครั้งเพื่อขอรหัสใหม่</string>
+    <string name="tiling_setup_note_ready">ไทลิ่งพร้อมแล้ว</string>
+    <string name="tiling_setup_note_ready_text">เชื่อมต่อคีย์บอร์ดเพื่อเริ่มเดสก์ท็อป</string>
+    <string name="tiling_setup_note_unfinished">จับคู่แล้ว แต่ตัวช่วยไม่ทำงาน</string>
+    <string name="tiling_setup_note_unfinished_text">แตะเพื่อตั้งค่าให้เสร็จ</string>
+    <string name="tiling_setup_note_stop">หยุด</string>
+</resources>

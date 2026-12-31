@@ -54,7 +54,7 @@
 
     <!-- %1$s is what they are, like "widgets"; %2$s the store's repo, like "SimonSchubert/omarchy-widgets". -->
     <string name="store_reviewed">\u200f%1$s: بازبینی‌شده، از ⁨github.com/%2$s⁩</string>
-    <string name="store_loading">در حال بارگیری…</string>
+    <string name="store_loading">در حال بار کردن…</string>
     <!-- %1$s is what they are, like "widgets". -->
     <string name="store_empty">\u200f%1$s: هنوز چیزی نیست</string>
     <string name="store_no_new">\u200f%1$s: مورد تازه‌ای نیست</string>
@@ -80,12 +80,12 @@
     <!-- An entry's page. %1$d is the version of the widget language it needs. -->
     <string name="store_needs_newer_detail">لانچر جدیدتری می‌خواهد (⁨owl %1$d⁩)؛ برای نصبش لانچر را به‌روز کنید</string>
     <string name="store_ai_rating">امتیاز هوش مصنوعی</string>
-    <string name="store_ai_rating_how">این نظر کاربران نیست. هر مدل هوش مصنوعی زیر این مورد را بارها کنار موارد دیگر فروشگاه دید و هر بار انتخاب کرد کدام آراسته‌تر به نظر می‌رسد و کدام را ترجیح می‌دهید به استفاده از آن ادامه دهید. این انتخاب‌ها کل فروشگاه را رتبه‌بندی می‌کنند و ستاره‌ها میانگین امتیازهای آن‌هاست.</string>
+    <string name="store_ai_rating_how">این‌ها نظر کاربران نیست. این مورد بارها کنار موارد دیگر فروشگاه به هر یک از مدل‌های هوش مصنوعی زیر نشان داده شده و هر بار از مدل پرسیده شده کدام آراسته‌تر به نظر می‌رسد و خودش ترجیح می‌دهد به استفاده از کدام ادامه دهد. این انتخاب‌ها کل فروشگاه را رتبه‌بندی می‌کنند و ستاره‌ها میانگین امتیازهای این مدل‌ها هستند.</string>
     <string name="store_ai_rating_close">بستن</string>
-    <string name="store_ai_rating_by">رتبه‌بندی از</string>
+    <string name="store_ai_rating_by">رتبه‌بندی توسط</string>
     <string name="store_rating_claude">Claude</string>
     <string name="store_rating_grok">Grok</string>
-    <string name="store_ai_stars">امتیاز هوش مصنوعی: %1$s از ۵ ستاره</string>
+    <string name="store_ai_stars">امتیاز هوش مصنوعی: %1$s از 5 ستاره</string>
     <string name="store_may_have_changes">شاید تغییرهای شما را داشته باشد و به‌روزرسانی آن‌ها را از بین می‌برد</string>
     <string name="store_you_changed">آن را تغییر داده‌اید و به‌روزرسانی تغییرهایتان را از بین می‌برد</string>
     <!-- %1$s is the installed version, %2$s the new one. -->
@@ -102,7 +102,7 @@
     <string name="store_uninstall">حذف نصب</string>
     <string name="store_remove">برداشتن</string>
     <!-- %1$s is its name. -->
-    <string name="store_uninstall_confirm">نصب ⁨%1$s⁩ حذف شود؟</string>
+    <string name="store_uninstall_confirm">⁨%1$s⁩ حذف نصب شود؟</string>
     <string name="store_remove_confirm">⁨%1$s⁩ برداشته شود؟</string>
     <string name="store_remove_file">فایلش به ⁨.removed/⁩ در پوشه ابزارک‌ها می‌رود.</string>
     <string name="store_remove_files">فایل‌هایش به ⁨.removed/⁩ در پوشه ابزارک‌ها می‌روند.</string>
@@ -129,7 +129,7 @@
     <string name="store_updating">در حال به‌روزرسانی…</string>
     <string name="store_adding_pages">در حال افزودن صفحه‌ها…</string>
     <!-- %1$s is why, an error message from the system. -->
-    <string name="store_load_failed">فروشگاه بارگیری نشد: ⁨%1$s⁩</string>
+    <string name="store_load_failed">فروشگاه بار نشد: ⁨%1$s⁩</string>
     <string name="store_download_mismatch">فایل بارگیری‌شده با نسخه بازبینی‌شده یکی نیست؛ بعداً دوباره تلاش کنید</string>
     <!-- %1$s is why, an error message. -->
     <string name="store_install_failed">نصب نشد: ⁨%1$s⁩</string>
@@ -215,13 +215,13 @@
     <string name="store_cancel">لغو</string>
     <string name="store_add">افزودن</string>
 
-    <!-- The community themes listed on omarchy.org/themes. -->
+    <!-- The community themes listed on themes.omarchy.org. -->
     <string name="store_theme_title">پوسته‌های کاربران</string>
     <plurals name="store_theme_search">
         <item quantity="one">جستجو در %1$d پوسته</item>
         <item quantity="other">جستجو در %1$d پوسته</item>
     </plurals>
-    <string name="store_theme_header">ساخته کاربران، فهرست‌شده در ⁨omarchy.org/themes⁩ · نصب از GitHub</string>
+    <string name="store_theme_header">ساخته کاربران، فهرست‌شده در ⁨themes.omarchy.org⁩ · نصب از GitHub</string>
     <string name="store_theme_sort">مرتب‌سازی</string>
     <string name="store_theme_sort_listed">ترتیب فهرست</string>
     <string name="store_theme_sort_newest">جدیدترین</string>
@@ -246,7 +246,7 @@
     <!-- %1$s is the theme's name, %2$d how many megabytes have downloaded. -->
     <string name="store_theme_installing">در حال نصب ⁨%1$s⁩… ⁨%2$d MB⁩</string>
     <!-- %1$s is why, an error message from the system. -->
-    <string name="store_theme_catalog_failed">⁨omarchy.org/themes⁩ بارگیری نشد: ⁨%1$s⁩</string>
+    <string name="store_theme_catalog_failed">⁨themes.omarchy.org⁩ بار نشد: ⁨%1$s⁩</string>
     <string name="store_theme_page_changed">صفحه عوض شده و خوانده نمی‌شود</string>
     <!-- %1$s is what the user gave as the theme's repo. -->
     <string name="store_theme_not_github">مخزن GitHub نیست: ⁨%1$s⁩</string>
@@ -255,9 +255,37 @@
     <string name="store_theme_no_colors">نه colors.toml دارد نه alacritty.toml</string>
     <string name="store_theme_cant_move">پوسته را نمی‌توان سر جایش گذاشت</string>
     <string name="store_panels_title">فروشگاه پنل</string>
-    <string name="store_panel_gesture_title">باز کردن %1$s با</string>
-    <string name="store_panel_instead">به جای %1$s</string>
+    <string name="store_panel_gesture_title">باز کردن ⁨%1$s⁩ با</string>
+    <string name="store_panel_instead">به‌جای ⁨%1$s⁩</string>
     <string name="store_panel_not_now">فعلاً نه</string>
     <string name="store_panel_on">✓ باز می‌شود با: %1$s</string>
     <string name="store_panel_pick">انتخاب اشاره</string>
+    <string name="store_kind_wallpapers">پس‌زمینه‌های متحرک</string>
+    <string name="store_kind_wallpaper">پس‌زمینه متحرک</string>
+    <string name="store_pick_wallpaper">یک پس‌زمینه متحرک انتخاب کنید تا ببینید چه چیزی می‌خواند</string>
+    <string name="store_wallpapers_title">فروشگاه پس‌زمینه</string>
+    <string name="store_chip_wallpapers">پس‌زمینه‌ها</string>
+    <string name="store_wallpaper_place_title">نمایش ⁨%1$s⁩ روی</string>
+    <string name="store_wallpaper_both">صفحه اصلی + صفحه قفل</string>
+    <string name="store_wallpaper_on">✓ نمایش روی: %1$s</string>
+    <string name="store_wallpaper_pick">انتخاب صفحه</string>
+    <string name="store_added_wallpaper">✓ در تنظیمات پس‌زمینه</string>
+    <string name="store_goes_with">همراه با</string>
+    <string name="store_install_both">نصب هر دو</string>
+    <string name="store_install_all">نصب همه (%1$d)</string>
+    <string name="store_panel_will_open">باز می‌شود با: %1$s</string>
+    <string name="store_wallpaper_needs_android_13">شاید اینجا فقط یک رنگ ساده دیده شود: پس‌زمینه‌هایی که با shader کشیده می‌شوند به Android 13 نیاز دارند</string>
+    <string name="store_chip_themes">پوسته‌ها</string>
+    <string name="store_shared_not_link">پیوند ابزارک نیست</string>
+    <string name="store_shared_damaged">پیوند خراب است</string>
+    <string name="store_shared_cut_short">پیوند ناقص است</string>
+    <string name="store_shared_too_big">ابزارک بیشتر از ⁨%1$d KB⁩ است</string>
+    <string name="store_shared_not_text">ابزارک متن نیست</string>
+    <string name="store_share_host_status">پاسخ ⁨%1$s⁩: %2$d</string>
+    <string name="store_share_host_unexpected">⁨%1$s⁩ چیزی غیرمنتظره فرستاد</string>
+    <string name="store_share_host_unreachable">اتصال به ⁨%1$s⁩ ممکن نیست</string>
+    <string name="store_share_host_gone">منقضی یا از ⁨%1$s⁩ حذف شده است</string>
+    <string name="store_not_in_store">⁨%1$s⁩ در فروشگاه نیست</string>
+    <string name="store_show_source">نمایش کد منبع</string>
+    <string name="store_hide_source">پنهان کردن کد منبع</string>
 </resources>

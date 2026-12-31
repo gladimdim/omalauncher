@@ -3,19 +3,21 @@ package dev.omalauncher.ui.terminal
 import android.os.Handler
 import android.os.Looper
 import androidx.annotation.MainThread
+import androidx.annotation.WorkerThread
 import dev.omalauncher.linux.Agent
 import dev.omalauncher.linux.Proot
 import dev.omalauncher.terminal.TerminalSession
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** Android may make an activity again while it's in Recents: a window outlives that. */
 @MainThread
 class TerminalWindows(
     private val proot: Proot,
     private val scope: CoroutineScope,
+    private val fontFiles: FontFilesCache,
 ) {
     class Window internal constructor(
         val id: String,
@@ -48,6 +50,12 @@ class TerminalWindows(
 
     operator fun get(id: String?): Window? = open[id]
 
+    fun withoutCard(
+        command: String?,
+        name: String,
+        shown: Set<String>,
+    ): Window? = open.values.firstOrNull { it.command == command && it.name == name && it.session != null && it.id !in shown }
+
     fun start(
         window: Window,
         cols: Int,
@@ -74,16 +82,36 @@ class TerminalWindows(
         window.onEnd?.invoke() ?: window.session?.close()
     }
 
-    private var faces: Pair<String, Deferred<TerminalFaces>>? = null
+    private val faces = FacesByFamily(scope, Dispatchers.IO, ::loadFaces)
 
-    suspend fun faces(family: String): TerminalFaces {
-        val known = faces?.takeIf { it.first == family }
-        val loading = known ?: (family to scope.async(Dispatchers.IO) { TerminalFaces.load(proot, family) }).also { faces = it }
-        return loading.second.await().also { if (it === TerminalFaces.Fallback && faces === loading) faces = null }
+    suspend fun faces(family: String): TerminalFaces = faces.get(family)
+
+    @WorkerThread
+    private fun loadFaces(family: String): FacesByFamily.Loaded<TerminalFaces> {
+        val stamp = TerminalFaces.stamp(proot)
+        val cached = fontFiles.read(family, stamp)?.takeIf { files -> files.all { it.isEmpty() || proot.hostFile(it).isFile } }
+        if (cached != null) {
+            val faces = TerminalFaces.build(proot, family, cached)
+            if (faces !== TerminalFaces.Fallback) {
+                scope.launch(Dispatchers.IO) {
+                    delay(FONT_REFRESH_DELAY_MS)
+                    val files = TerminalFaces.ask(proot, family) ?: return@launch
+                    val after = TerminalFaces.stamp(proot)
+                    if (files != cached || after != stamp) fontFiles.write(family, after, files)
+                }
+                return FacesByFamily.Loaded(faces, answered = true)
+            }
+        }
+        val files = TerminalFaces.ask(proot, family) ?: return FacesByFamily.Loaded(TerminalFaces.Fallback, answered = false)
+        val faces = TerminalFaces.build(proot, family, files)
+        if (faces !== TerminalFaces.Fallback) fontFiles.write(family, TerminalFaces.stamp(proot), files)
+        return FacesByFamily.Loaded(faces, answered = true)
     }
 
     companion object {
         /** `omarchy://terminal/<id>`; foot windows' is "window". */
         const val HOST = "terminal"
+
+        private const val FONT_REFRESH_DELAY_MS = 5_000L
     }
 }

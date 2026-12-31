@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateListOf
 import dev.omalauncher.linux.LinuxApp
 import dev.omalauncher.upgrade.Versioned
 import dev.omalauncher.upgrade.mapObjects
+import dev.omalauncher.widgets.lang.STORE_APP
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -49,6 +50,8 @@ data class Shortcut(
     override val size get() = 1 to 1
     override val minSize get() = 1 to 1
     override val resizable get() = false
+
+    val isStore get() = key == STORE_APP
 }
 
 data class Folder(
@@ -67,6 +70,17 @@ data class FolderEntry(
     val page: Int,
     val name: String? = null,
 )
+
+internal fun <T> putBack(
+    before: List<T>,
+    now: List<T>,
+    keys: Set<String>,
+    keyOf: (T) -> String,
+): List<T> {
+    val current = now.associateBy(keyOf)
+    val known = before.mapTo(HashSet(), keyOf)
+    return before.mapNotNull { if (keyOf(it) in keys) it else current[keyOf(it)] } + now.filter { keyOf(it) !in known }
+}
 
 /** Folders are saved apart from the apps, so a launcher that predates them still reads its apps (each back on the grid on its own). */
 class Shortcuts(
@@ -109,7 +123,10 @@ class Shortcuts(
                     val saved = items.first { it.key == target.key }
                     folderEntries += FolderEntry(key, saved.page)
                     if (layout.screen != Screen.MAIN) layout.setPage(key, target.page)
-                    for (screen in Screen.entries) layout.cell(target.key, screen)?.let { layout.set(key, it, screen) }
+                    for (screen in Screen.entries) {
+                        layout.cell(target.key, screen)?.let { layout.set(key, it, screen) }
+                        if (screen != Screen.MAIN) layout.page(target.key, screen)?.let { layout.setPage(key, it, screen) }
+                    }
                     layout.remove(target.key)
                     setFolder(target.key, key, saved.page)
                     key
@@ -211,6 +228,13 @@ class Shortcuts(
         page: Int,
     ) = add(Shortcut("linux:" + app.id, page, app.name, linux = app))
 
+    fun removeLinux(id: String) {
+        val key = "linux:$id"
+        if (items.none { it.key == key }) return
+        layout.remove(key)
+        remove(key)
+    }
+
     fun addAndroidShortcut(
         shortcut: AndroidShortcut,
         page: Int,
@@ -220,6 +244,11 @@ class Shortcuts(
         spec: WidgetSpec,
         page: Int,
     ) = add(Shortcut(keyOf(spec), page, spec.name, owl = spec.file.name))
+
+    fun addStore(
+        label: String,
+        page: Int,
+    ) = add(Shortcut(STORE_APP, page, label))
 
     fun removeOwl(spec: WidgetSpec) {
         val key = keyOf(spec)
@@ -240,11 +269,13 @@ class Shortcuts(
     private fun keyOf(shortcut: AndroidShortcut) = "shortcut:" + shortcut.key
 
     private fun add(shortcut: Shortcut) {
+        if (onGrid().any { it.key == shortcut.key && it.page != shortcut.page }) layout.clearCell(shortcut.key)
+        val before = items.firstOrNull { it.key == shortcut.key }
         items.removeAll { it.key == shortcut.key }
         if (layout.screen == Screen.MAIN) {
             items += shortcut
         } else {
-            items += shortcut.copy(page = 1)
+            items += shortcut.copy(page = before?.page ?: 1)
             layout.setPage(shortcut.key, shortcut.page)
         }
         tidy()
@@ -303,6 +334,28 @@ class Shortcuts(
         }
         items.removeAll { it.key == key }
         tidy()
+        save()
+    }
+
+    class Kept(
+        val keys: Set<String>,
+        val items: List<Shortcut>,
+        val folders: List<FolderEntry>,
+    )
+
+    fun keep(key: String): Kept {
+        val folder = items.firstOrNull { it.key == key }?.folder ?: key
+        val keys = items.filter { it.folder == folder }.mapTo(hashSetOf(key, folder)) { it.key }
+        return Kept(keys, items.toList(), folderEntries.toList())
+    }
+
+    fun putBack(kept: Kept) {
+        val apps = putBack(kept.items, items, kept.keys) { it.key }
+        val folders = putBack(kept.folders, folderEntries, kept.keys) { it.key }
+        items.clear()
+        items += apps
+        folderEntries.clear()
+        folderEntries += folders
         save()
     }
 

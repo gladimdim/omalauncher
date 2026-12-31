@@ -15,18 +15,18 @@ import kotlinx.coroutines.launch
 class ImagePicker(
     private val activity: ComponentActivity,
     private val runtime: () -> Runtime,
-) {
+) : ImageSource {
     private var target: XdgToplevel? = null
     private var keyTarget: KeyTarget? = null
     private var sink: KeyboardSink? = null
 
     private val launcher = activity.registerForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(), ::picked)
 
-    fun launch() {
+    override fun launch() {
         keyTarget = runtime().keyboard.target
         if (keyTarget == null) target = runtime().wm.focused ?: return
         sink = activity.currentFocus as? KeyboardSink
-        launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        launcher.pick(activity, PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
     }
 
     private fun picked(uris: List<Uri>) {

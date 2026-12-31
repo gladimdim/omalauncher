@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tiling_setup_title">sett opp fliser</string>
+    <string name="tiling_setup_intro">fliseskrivebordet åpner apper som vinduer via en liten hjelper med feilsøkingsrettigheter. settes opp én gang.</string>
+    <string name="tiling_setup_unsupported">fliseskrivebordet krever android 13 eller nyere</string>
+    <string name="tiling_setup_allow">tillat</string>
+    <string name="tiling_setup_try_again">prøv igjen</string>
+    <string name="tiling_setup_about_phone">om telefonen</string>
+    <string name="tiling_setup_open_developer">utvikleralternativer</string>
+    <string name="tiling_setup_open_accessibility">tilgjengelighet</string>
+    <string name="tiling_setup_notifications">tillat varsler</string>
+    <string name="tiling_setup_notifications_text">paringskoden skrives i et varsel: android skjuler koden når innstillingene forlates</string>
+    <string name="tiling_setup_local_network">tillat lokalt nettverk</string>
+    <string name="tiling_setup_local_network_text">uten dette skjuler android 17 telefonens feilsøkingsport</string>
+    <string name="tiling_setup_developer">utvikleralternativer</string>
+    <string name="tiling_setup_developer_text">trykk sju ganger på Byggnummer under Om telefonen (samsung: Programvareinfo · xiaomi: OS-versjon)</string>
+    <string name="tiling_setup_debugging">trådløs feilsøking</string>
+    <string name="tiling_setup_debugging_text">koble til wi-fi og slå på Trådløs feilsøking i Utvikleralternativer</string>
+    <string name="tiling_setup_debugging_again_text">trådløs feilsøking er av: slå den på i Utvikleralternativer</string>
+    <string name="tiling_setup_pair">par</string>
+    <string name="tiling_setup_pair_text">1. trykk på teksten Trådløs feilsøking (ikke bryteren)
+2. trykk Par enhet med kode og noter de seks sifrene
+3. skriv dem i varselet uten å forlate innstillingene</string>
+    <string name="tiling_setup_pair_waiting">venter på paringsdialog…</string>
+    <string name="tiling_setup_pair_found">dialog funnet · skriv koden i varselet</string>
+    <string name="tiling_setup_pairing">parer…</string>
+    <string name="tiling_setup_pair_wrong">koden ble ikke godtatt · prøv en ny kode</string>
+    <string name="tiling_setup_pair_again">telefonen godtar ikke nøkkelen lenger · par på nytt</string>
+    <string name="tiling_setup_pair_failed">paring mislyktes · prøv igjen</string>
+    <string name="tiling_setup_helper">vindushjelper</string>
+    <string name="tiling_setup_helper_starting">starter…</string>
+    <string name="tiling_setup_helper_silent">hjelperen startet men svarte ikke</string>
+    <string name="tiling_setup_helper_failed">hjelperen kunne ikke startes</string>
+    <string name="tiling_setup_keys">tastatursnarveier</string>
+    <string name="tiling_setup_keys_starting">slår på…</string>
+    <string name="tiling_setup_keys_manual">android slo dem ikke på. under Tilgjengelighet → Nedlastede apper, slå på Tiling desktop shortcuts (hvis nedtonet: Appinfo → ⋮ → Tillat begrensede innstillinger)</string>
+    <string name="tiling_setup_done">alt er klart · koble til tastatur for å starte skrivebordet</string>
+    <string name="tiling_setup_done_keyboard">alt er klart · skrivebordet er klart</string>
+    <string name="tiling_setup_done_restart">USB-feilsøking er også på. etter omstart slår launcheren kort på trådløs feilsøking.</string>
+    <string name="tiling_setup_done_restart_by_hand">etter omstart slår du på trådløs feilsøking én gang</string>
+    <string name="tiling_setup_channel">fliseoppsett</string>
+    <string name="tiling_setup_channel_progress">oppsettsfremdrift</string>
+    <string name="tiling_setup_note_wait">setter opp fliser</string>
+    <string name="tiling_setup_note_wait_text">trykk Par enhet med kode i Trådløs feilsøking</string>
+    <string name="tiling_setup_note_code">skriv inn paringskoden</string>
+    <string name="tiling_setup_note_code_text">de seks sifrene android viser</string>
+    <string name="tiling_setup_note_code_action">skriv kode</string>
+    <string name="tiling_setup_note_code_label">paringskode</string>
+    <string name="tiling_setup_note_pairing">parer…</string>
+    <string name="tiling_setup_note_starting">starter vindushjelper…</string>
+    <string name="tiling_setup_note_wrong">koden ble ikke godtatt</string>
+    <string name="tiling_setup_note_wrong_text">trykk Par enhet med kode igjen for en ny kode</string>
+    <string name="tiling_setup_note_ready">fliser er klar</string>
+    <string name="tiling_setup_note_ready_text">koble til tastatur for å starte skrivebordet</string>
+    <string name="tiling_setup_note_unfinished">paret, men hjelperen startet ikke</string>
+    <string name="tiling_setup_note_unfinished_text">trykk for å fullføre oppsettet</string>
+    <string name="tiling_setup_note_stop">stopp</string>
+</resources>

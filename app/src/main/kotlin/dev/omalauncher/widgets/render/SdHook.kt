@@ -16,8 +16,8 @@ import dev.gladimdim.superdesktop.SdHost
 import dev.gladimdim.superdesktop.SuperDesktopTile
 import dev.omalauncher.App
 import dev.omalauncher.storage.LauncherData
-import dev.omalauncher.ui.LauncherStyle
-import dev.omalauncher.ui.Palette
+import dev.omalauncher.theme.LauncherStyle
+import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.home.TileField
 import java.io.File
 

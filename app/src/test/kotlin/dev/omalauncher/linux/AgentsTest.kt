@@ -87,6 +87,19 @@ class AgentsTest {
         )
     }
 
+    @Test fun cursorInstallsOnTheDayOfItsRelease() {
+        assertEquals("cursor-agent[minimum_release_age=0s]", AGENTS.first { it.bin == "cursor-agent" }.pkg)
+    }
+
+    @Test fun updatesNameAgentsWhoseToolHasOptions() {
+        assertEquals("Cursor CLI", agentOfTool("cursor-agent")?.name)
+        assertEquals("Amp", agentOfTool("amp")?.name)
+        assertEquals("Muse Code", agentOfTool("http:muse")?.name)
+        assertEquals("Codex", agentOfTool("codex")?.name)
+        assertEquals(null, agentOfTool("node"))
+        assertEquals(null, agentOfTool(""))
+    }
+
     @Test fun updatesRunHermesOnlyWhereItIsInstalled() {
         val home = createTempDirectory("own").toFile()
         val stub = File(home, "bin/hermes").apply { parentFile.mkdirs() }
@@ -152,5 +165,28 @@ class AgentsTest {
         stub("amp", "cat")
         assertEquals(prompt + "\n", run(agentInvocation("amp", prompt)))
         dir.deleteRecursively()
+    }
+
+    @Test fun openCodeLosesTheNpmBuildOptionTheGithubBackendRejects() {
+        val config = "[tools]\nnode = \"lts\"\nopencode = { version = \"latest\", allow_builds = [\"@opencode/cli\"] }\ncopilot = \"latest\"\n"
+        assertEquals("[tools]\nnode = \"lts\"\nopencode = \"latest\"\ncopilot = \"latest\"\n", withoutOpenCodeNpmOptions(config))
+    }
+
+    @Test fun openCodeKeepsItsOtherOptions() {
+        assertEquals(
+            "opencode = { version = \"2.5\", os = [\"linux\"] }",
+            withoutOpenCodeNpmOptions("opencode = { allow_builds = [ \"@opencode/cli\" ], version = \"2.5\", os = [\"linux\"] }"),
+        )
+    }
+
+    @Test fun configsWithoutTheNpmOptionStayAsTheyAre() {
+        for (config in listOf(
+            "[tools]\nopencode = \"latest\"\n",
+            "[tools]\n\"npm:@minimax-ai/code\" = { version = \"latest\", allow_builds = \"better-sqlite3\" }\n",
+            "[tools]\nopencode = { version = \"latest\", allow_builds = [\"sharp\"] }\n",
+            "",
+        )) {
+            assertEquals(config, withoutOpenCodeNpmOptions(config))
+        }
     }
 }

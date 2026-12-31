@@ -53,6 +53,9 @@ import dev.omalauncher.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import dev.omalauncher.graphics.decodeForScreen
+import dev.omalauncher.theme.LauncherStyle
+import dev.omalauncher.theme.Palette
 
 @Composable
 internal fun DialogFrame(
@@ -104,6 +107,7 @@ internal fun TextDialog(
             keyboardActions = KeyboardActions(onDone = { if (text.isNotBlank()) onConfirm(text.trim()) }),
             modifier =
                 Modifier
+                    .laysOutTextBeforeKeys()
                     .fillMaxWidth()
                     .focusRequester(focus)
                     .clip(LauncherStyle.shape(12.dp))

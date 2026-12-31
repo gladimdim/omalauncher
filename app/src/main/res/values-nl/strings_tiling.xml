@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tiling_setup_title">tegels instellen</string>
+    <string name="tiling_setup_intro">het tegelbureaublad opent apps als vensters via een kleine helper met foutopsporingsrechten. instellen doe je eenmalig.</string>
+    <string name="tiling_setup_unsupported">het tegelbureaublad vereist android 13 of nieuwer</string>
+    <string name="tiling_setup_allow">toestaan</string>
+    <string name="tiling_setup_try_again">opnieuw proberen</string>
+    <string name="tiling_setup_about_phone">over de telefoon</string>
+    <string name="tiling_setup_open_developer">ontwikkelaarsopties</string>
+    <string name="tiling_setup_open_accessibility">toegankelijkheid</string>
+    <string name="tiling_setup_notifications">meldingen toestaan</string>
+    <string name="tiling_setup_notifications_text">de koppelingscode typ je in een melding: android trekt hem in zodra je de instellingen verlaat</string>
+    <string name="tiling_setup_local_network">lokaal netwerk toestaan</string>
+    <string name="tiling_setup_local_network_text">zonder dit verbergt android 17 de foutopsporingspoort van de telefoon</string>
+    <string name="tiling_setup_developer">ontwikkelaarsopties</string>
+    <string name="tiling_setup_developer_text">tik zeven keer op Buildnummer onder Over de telefoon (samsung: Softwaregegevens · xiaomi: OS-versie)</string>
+    <string name="tiling_setup_debugging">draadloze foutopsporing</string>
+    <string name="tiling_setup_debugging_text">verbind met wi-fi en zet Draadloze foutopsporing aan in Ontwikkelaarsopties</string>
+    <string name="tiling_setup_debugging_again_text">draadloze foutopsporing staat uit: zet hem aan in Ontwikkelaarsopties</string>
+    <string name="tiling_setup_pair">koppelen</string>
+    <string name="tiling_setup_pair_text">1. tik op de tekst Draadloze foutopsporing (niet de schakelaar)
+2. tik Apparaat koppelen met code en onthoud de zes cijfers
+3. vul ze in de melding in zonder de instellingen te verlaten</string>
+    <string name="tiling_setup_pair_waiting">wachten op koppelingsvenster…</string>
+    <string name="tiling_setup_pair_found">venster gevonden · vul de code in de melding in</string>
+    <string name="tiling_setup_pairing">koppelen…</string>
+    <string name="tiling_setup_pair_wrong">code niet geaccepteerd · vraag een nieuwe code aan</string>
+    <string name="tiling_setup_pair_again">de telefoon accepteert de sleutel niet meer · koppel opnieuw</string>
+    <string name="tiling_setup_pair_failed">koppelen mislukt · probeer het opnieuw</string>
+    <string name="tiling_setup_helper">vensterhelper</string>
+    <string name="tiling_setup_helper_starting">starten…</string>
+    <string name="tiling_setup_helper_silent">de helper startte maar antwoordde niet</string>
+    <string name="tiling_setup_helper_failed">de helper kon niet worden gestart</string>
+    <string name="tiling_setup_keys">sneltoetsen</string>
+    <string name="tiling_setup_keys_starting">aanzetten…</string>
+    <string name="tiling_setup_keys_manual">android heeft ze niet aangezet. zet onder Toegankelijkheid → Gedownloade apps Tiling desktop shortcuts aan (indien grijs: App-info → ⋮ → Beperkte instellingen toestaan)</string>
+    <string name="tiling_setup_done">alles klaar · sluit een toetsenbord aan om te starten</string>
+    <string name="tiling_setup_done_keyboard">alles klaar · het bureaublad is klaar</string>
+    <string name="tiling_setup_done_restart">USB-foutopsporing staat ook aan. na een herstart zet de launcher draadloze foutopsporing even aan om de helper te starten.</string>
+    <string name="tiling_setup_done_restart_by_hand">zet na een herstart eenmaal draadloze foutopsporing aan</string>
+    <string name="tiling_setup_channel">tegelinstelling</string>
+    <string name="tiling_setup_channel_progress">voortgang</string>
+    <string name="tiling_setup_note_wait">tegels instellen</string>
+    <string name="tiling_setup_note_wait_text">tik Apparaat koppelen met code in Draadloze foutopsporing</string>
+    <string name="tiling_setup_note_code">koppelingscode invoeren</string>
+    <string name="tiling_setup_note_code_text">de zes cijfers die android toont</string>
+    <string name="tiling_setup_note_code_action">code invoeren</string>
+    <string name="tiling_setup_note_code_label">koppelingscode</string>
+    <string name="tiling_setup_note_pairing">koppelen…</string>
+    <string name="tiling_setup_note_starting">vensterhelper starten…</string>
+    <string name="tiling_setup_note_wrong">code niet geaccepteerd</string>
+    <string name="tiling_setup_note_wrong_text">tik opnieuw voor een nieuwe code</string>
+    <string name="tiling_setup_note_ready">tegels zijn klaar</string>
+    <string name="tiling_setup_note_ready_text">sluit een toetsenbord aan om te starten</string>
+    <string name="tiling_setup_note_unfinished">gekoppeld, maar de helper startte niet</string>
+    <string name="tiling_setup_note_unfinished_text">tik om af te ronden</string>
+    <string name="tiling_setup_note_stop">stoppen</string>
+</resources>

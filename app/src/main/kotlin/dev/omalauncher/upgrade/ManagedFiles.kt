@@ -5,6 +5,7 @@ import android.util.Log
 import dev.omalauncher.widgets.lang.sha256Hex
 import org.json.JSONObject
 import java.io.File
+import java.io.IOException
 
 enum class Policy {
     /** Launcher plumbing (shims, scripts): always rewritten to the current version. */
@@ -95,6 +96,10 @@ class ManagedFiles(
 
     fun forgetAll() = manifest.delete()
 
+    fun records(file: File) = file.relativeTo(base).path in load()
+
+    fun isUntouched(file: File) = load()[file.relativeTo(base).path]?.let { it == hash(file) } == true
+
     private fun load(): Map<String, String> {
         val json = Versioned.readFile(manifest, VERSION) ?: return emptyMap()
         return json.keys().asSequence().associateWith { json.getString(it) }
@@ -129,6 +134,6 @@ fun writeAtomically(
     if (executable) tmp.setExecutable(true, false)
     if (!tmp.renameTo(file)) {
         tmp.delete()
-        error("can't replace $file")
+        throw IOException("can't replace $file")
     }
 }

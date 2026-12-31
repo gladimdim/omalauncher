@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tiling_setup_title">csempézés beállítása</string>
+    <string name="tiling_setup_intro">a csempéző asztal egy kis hibakeresési jogú segítővel nyitja meg az alkalmazásokat ablakként. egyszer kell beállítani.</string>
+    <string name="tiling_setup_unsupported">a csempéző asztalhoz android 13 vagy újabb szükséges</string>
+    <string name="tiling_setup_allow">engedélyezés</string>
+    <string name="tiling_setup_try_again">újra</string>
+    <string name="tiling_setup_about_phone">telefon névjegye</string>
+    <string name="tiling_setup_open_developer">fejlesztői beállítások</string>
+    <string name="tiling_setup_open_accessibility">kisegítő lehetőségek</string>
+    <string name="tiling_setup_notifications">értesítések engedélyezése</string>
+    <string name="tiling_setup_notifications_text">a párosítási kódot értesítésbe kell beírni: az android törli, amint elhagyod a beállításokat</string>
+    <string name="tiling_setup_local_network">helyi hálózat engedélyezése</string>
+    <string name="tiling_setup_local_network_text">enélkül az android 17 elrejti a telefon hibakeresési portját</string>
+    <string name="tiling_setup_developer">fejlesztői beállítások</string>
+    <string name="tiling_setup_developer_text">a Telefon névjegyében koppints hétszer a Build számra (samsung: Szoftveradatok · xiaomi: OS-verzió)</string>
+    <string name="tiling_setup_debugging">vezeték nélküli hibakeresés</string>
+    <string name="tiling_setup_debugging_text">csatlakozz wi-fire, majd kapcsold be a vezeték nélküli hibakeresést</string>
+    <string name="tiling_setup_debugging_again_text">a vezeték nélküli hibakeresés ki van kapcsolva: kapcsold be</string>
+    <string name="tiling_setup_pair">párosítás</string>
+    <string name="tiling_setup_pair_text">1. koppints a Vezeték nélküli hibakeresés szövegre (ne a kapcsolóra)
+2. koppints a Párosítás kóddal pontra, jegyezd meg a hat számjegyet
+3. írd be az értesítésbe a beállítások elhagyása nélkül</string>
+    <string name="tiling_setup_pair_waiting">várakozás a párosítási ablakra…</string>
+    <string name="tiling_setup_pair_found">ablak megtalálva · írd be a kódot az értesítésbe</string>
+    <string name="tiling_setup_pairing">párosítás…</string>
+    <string name="tiling_setup_pair_wrong">a kód nem megfelelő · kérj új kódot</string>
+    <string name="tiling_setup_pair_again">a telefon már nem fogadja el a kulcsot · párosíts újra</string>
+    <string name="tiling_setup_pair_failed">sikertelen párosítás · próbáld újra</string>
+    <string name="tiling_setup_helper">ablaksegítő</string>
+    <string name="tiling_setup_helper_starting">indítás…</string>
+    <string name="tiling_setup_helper_silent">a segítő elindult, de nem válaszolt</string>
+    <string name="tiling_setup_helper_failed">a segítő nem indult el</string>
+    <string name="tiling_setup_keys">billentyűparancsok</string>
+    <string name="tiling_setup_keys_starting">bekapcsolás…</string>
+    <string name="tiling_setup_keys_manual">az android nem kapcsolta be őket. Kisegítő lehetőségek → Letöltött alkalmazások → Tiling desktop shortcuts (ha szürke: Alkalmazásinfo → ⋮ → Korlátozott beállítások engedélyezése)</string>
+    <string name="tiling_setup_done">minden kész · csatlakoztass billentyűzetet az indításhoz</string>
+    <string name="tiling_setup_done_keyboard">minden kész · az asztal készen áll</string>
+    <string name="tiling_setup_done_restart">az USB-hibakeresés is be van kapcsolva. újraindítás után a launcher rövid időre bekapcsolja a vezeték nélküli hibakeresést.</string>
+    <string name="tiling_setup_done_restart_by_hand">újraindítás után kapcsold be egyszer a vezeték nélküli hibakeresést</string>
+    <string name="tiling_setup_channel">csempézés beállítása</string>
+    <string name="tiling_setup_channel_progress">beállítás állapota</string>
+    <string name="tiling_setup_note_wait">csempézés beállítása</string>
+    <string name="tiling_setup_note_wait_text">koppints a Párosítás kóddal pontra</string>
+    <string name="tiling_setup_note_code">írd be a párosítási kódot</string>
+    <string name="tiling_setup_note_code_text">az android által mutatott hat számjegy</string>
+    <string name="tiling_setup_note_code_action">kód beírása</string>
+    <string name="tiling_setup_note_code_label">párosítási kód</string>
+    <string name="tiling_setup_note_pairing">párosítás…</string>
+    <string name="tiling_setup_note_starting">ablaksegítő indítása…</string>
+    <string name="tiling_setup_note_wrong">a kód nem megfelelő</string>
+    <string name="tiling_setup_note_wrong_text">kérj új párosítási kódot</string>
+    <string name="tiling_setup_note_ready">csempézés kész</string>
+    <string name="tiling_setup_note_ready_text">csatlakoztass billentyűzetet az indításhoz</string>
+    <string name="tiling_setup_note_unfinished">párosítva, de a segítő nem indult el</string>
+    <string name="tiling_setup_note_unfinished_text">koppints a befejezéshez</string>
+    <string name="tiling_setup_note_stop">leállítás</string>
+</resources>

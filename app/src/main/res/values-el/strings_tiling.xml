@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tiling_setup_title">ρύθμιση πλακιδίων</string>
+    <string name="tiling_setup_intro">η επιφάνεια πλακιδίων ανοίγει εφαρμογές ως παράθυρα μέσω ενός μικρού βοηθού με δικαιώματα εντοπισμού σφαλμάτων. γίνεται μία φορά.</string>
+    <string name="tiling_setup_unsupported">η επιφάνεια πλακιδίων απαιτεί android 13 ή νεότερο</string>
+    <string name="tiling_setup_allow">επιτρέπεται</string>
+    <string name="tiling_setup_try_again">δοκίμασε ξανά</string>
+    <string name="tiling_setup_about_phone">σχετικά με το τηλέφωνο</string>
+    <string name="tiling_setup_open_developer">επιλογές προγραμματιστή</string>
+    <string name="tiling_setup_open_accessibility">προσβασιμότητα</string>
+    <string name="tiling_setup_notifications">άδεια ειδοποιήσεων</string>
+    <string name="tiling_setup_notifications_text">ο κωδικός σύζευξης γράφεται σε ειδοποίηση: το android τον ακυρώνει μόλις κλείσουν οι ρυθμίσεις</string>
+    <string name="tiling_setup_local_network">άδεια τοπικού δικτύου</string>
+    <string name="tiling_setup_local_network_text">χωρίς αυτή, το android 17 κρύβει τη θύρα εντοπισμού σφαλμάτων του τηλεφώνου</string>
+    <string name="tiling_setup_developer">επιλογές προγραμματιστή</string>
+    <string name="tiling_setup_developer_text">στο «Σχετικά με το τηλέφωνο», πάτα τον αριθμό έκδοσης επτά φορές (samsung: Πληροφορίες λογισμικού · xiaomi: Έκδοση OS)</string>
+    <string name="tiling_setup_debugging">ασύρματος εντοπισμός σφαλμάτων</string>
+    <string name="tiling_setup_debugging_text">συνδέσου σε wi-fi και ενεργοποίησε τον ασύρματο εντοπισμό σφαλμάτων στις Επιλογές προγραμματιστή</string>
+    <string name="tiling_setup_debugging_again_text">ο ασύρματος εντοπισμός σφαλμάτων είναι κλειστός: άνοιξέ τον στις Επιλογές προγραμματιστή</string>
+    <string name="tiling_setup_pair">σύζευξη</string>
+    <string name="tiling_setup_pair_text">1. στις Επιλογές προγραμματιστή πάτα το κείμενο «Ασύρματος εντοπισμός σφαλμάτων» (όχι τον διακόπτη)
+2. πάτα «Σύζευξη συσκευής με κωδικό» και σημείωσε τα έξι ψηφία
+3. γράψε τα στην ειδοποίηση χωρίς να φύγεις από τις ρυθμίσεις</string>
+    <string name="tiling_setup_pair_waiting">αναμονή για το παράθυρο σύζευξης…</string>
+    <string name="tiling_setup_pair_found">το παράθυρο βρέθηκε · γράψε τον κωδικό στην ειδοποίηση</string>
+    <string name="tiling_setup_pairing">σύζευξη…</string>
+    <string name="tiling_setup_pair_wrong">ο κωδικός δεν έγινε δεκτός · ζήτα νέο κωδικό σύζευξης</string>
+    <string name="tiling_setup_pair_again">το τηλέφωνο δεν δέχεται πλέον το κλειδί · κάνε νέα σύζευξη</string>
+    <string name="tiling_setup_pair_failed">η σύζευξη απέτυχε · δοκίμασε ξανά</string>
+    <string name="tiling_setup_helper">βοηθός παραθύρων</string>
+    <string name="tiling_setup_helper_starting">εκκίνηση…</string>
+    <string name="tiling_setup_helper_silent">ο βοηθός ξεκίνησε αλλά δεν απάντησε</string>
+    <string name="tiling_setup_helper_failed">ο βοηθός δεν μπόρεσε να ξεκινήσει</string>
+    <string name="tiling_setup_keys">συντομεύσεις πληκτρολογίου</string>
+    <string name="tiling_setup_keys_starting">ενεργοποίηση…</string>
+    <string name="tiling_setup_keys_manual">το android δεν τις ενεργοποίησε. στην Προσβασιμότητα → Ληφθείσες εφαρμογές, άνοιξε Tiling desktop shortcuts (αν είναι γκρι: Πληροφορίες εφαρμογής → ⋮ → Να επιτρέπονται οι περιορισμένες ρυθμίσεις)</string>
+    <string name="tiling_setup_done">όλα έτοιμα · σύνδεσε πληκτρολόγιο για να ξεκινήσει</string>
+    <string name="tiling_setup_done_keyboard">όλα έτοιμα · η επιφάνεια είναι έτοιμη</string>
+    <string name="tiling_setup_done_restart">και ο εντοπισμός σφαλμάτων USB είναι ενεργός ώστε να μην σταματά ο βοηθός. μετά από επανεκκίνηση ο εκκινητής ανοίγει για λίγο τον ασύρματο εντοπισμό.</string>
+    <string name="tiling_setup_done_restart_by_hand">μετά από επανεκκίνηση, άνοιξε μία φορά τον ασύρματο εντοπισμό σφαλμάτων</string>
+    <string name="tiling_setup_channel">ρύθμιση πλακιδίων</string>
+    <string name="tiling_setup_channel_progress">πρόοδος ρύθμισης</string>
+    <string name="tiling_setup_note_wait">ρύθμιση πλακιδίων</string>
+    <string name="tiling_setup_note_wait_text">στον «Ασύρματο εντοπισμό», πάτα «Σύζευξη με κωδικό»</string>
+    <string name="tiling_setup_note_code">εισαγωγή κωδικού σύζευξης</string>
+    <string name="tiling_setup_note_code_text">τα έξι ψηφία που δείχνει το android</string>
+    <string name="tiling_setup_note_code_action">εισαγωγή κωδικού</string>
+    <string name="tiling_setup_note_code_label">κωδικός σύζευξης</string>
+    <string name="tiling_setup_note_pairing">σύζευξη…</string>
+    <string name="tiling_setup_note_starting">εκκίνηση βοηθού…</string>
+    <string name="tiling_setup_note_wrong">ο κωδικός δεν έγινε δεκτός</string>
+    <string name="tiling_setup_note_wrong_text">πάτα ξανά «Σύζευξη με κωδικό» για νέο κωδικό</string>
+    <string name="tiling_setup_note_ready">τα πλακίδια είναι έτοιμα</string>
+    <string name="tiling_setup_note_ready_text">σύνδεσε πληκτρολόγιο για να ξεκινήσει</string>
+    <string name="tiling_setup_note_unfinished">έγινε σύζευξη, αλλά ο βοηθός δεν ξεκίνησε</string>
+    <string name="tiling_setup_note_unfinished_text">πάτα για ολοκλήρωση της ρύθμισης</string>
+    <string name="tiling_setup_note_stop">διακοπή</string>
+</resources>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tiling_setup_title">skonfiguruj kafelkowanie</string>
+    <string name="tiling_setup_intro">pulpit kafelkowy otwiera aplikacje jako okna przez małego pomocnika z uprawnieniami debugowania. konfiguruje się raz.</string>
+    <string name="tiling_setup_unsupported">pulpit kafelkowy wymaga androida 13 lub nowszego</string>
+    <string name="tiling_setup_allow">zezwól</string>
+    <string name="tiling_setup_try_again">spróbuj ponownie</string>
+    <string name="tiling_setup_about_phone">o telefonie</string>
+    <string name="tiling_setup_open_developer">opcje programisty</string>
+    <string name="tiling_setup_open_accessibility">ułatwienia dostępu</string>
+    <string name="tiling_setup_notifications">zezwól na powiadomienia</string>
+    <string name="tiling_setup_notifications_text">kod parowania wpisuje się w powiadomieniu: android cofa kod po wyjściu z ustawień</string>
+    <string name="tiling_setup_local_network">zezwól na sieć lokalną</string>
+    <string name="tiling_setup_local_network_text">bez tego android 17 ukrywa port debugowania telefonu</string>
+    <string name="tiling_setup_developer">opcje programisty</string>
+    <string name="tiling_setup_developer_text">w «O telefonie» kliknij siedem razy «Numer kompilacji» (samsung: Informacje o oprogramowaniu · xiaomi: Wersja OS)</string>
+    <string name="tiling_setup_debugging">debugowanie bezprzewodowe</string>
+    <string name="tiling_setup_debugging_text">połącz się z wi-fi i włącz Debugowanie bezprzewodowe w Opcjach programisty</string>
+    <string name="tiling_setup_debugging_again_text">debugowanie bezprzewodowe jest wyłączone: włącz je w Opcjach programisty</string>
+    <string name="tiling_setup_pair">paruj</string>
+    <string name="tiling_setup_pair_text">1. kliknij tekst Debugowanie bezprzewodowe (nie przełącznik)
+2. kliknij Sparuj urządzenie przy użyciu kodu i zapisz sześć cyfr
+3. wpisz je w powiadomieniu bez opuszczania ustawień</string>
+    <string name="tiling_setup_pair_waiting">oczekiwanie na okno parowania…</string>
+    <string name="tiling_setup_pair_found">znaleziono okno · wpisz kod w powiadomieniu</string>
+    <string name="tiling_setup_pairing">parowanie…</string>
+    <string name="tiling_setup_pair_wrong">kod został odrzucony · poproś o nowy kod</string>
+    <string name="tiling_setup_pair_again">telefon nie akceptuje już klucza · sparuj ponownie</string>
+    <string name="tiling_setup_pair_failed">parowanie nie powiodło się · spróbuj ponownie</string>
+    <string name="tiling_setup_helper">pomocnik okien</string>
+    <string name="tiling_setup_helper_starting">uruchamianie…</string>
+    <string name="tiling_setup_helper_silent">pomocnik wystartował, ale nie odpowiedział</string>
+    <string name="tiling_setup_helper_failed">nie udało się uruchomić pomocnika</string>
+    <string name="tiling_setup_keys">skróty klawiaturowe</string>
+    <string name="tiling_setup_keys_starting">włączanie…</string>
+    <string name="tiling_setup_keys_manual">android ich nie włączył. w Ułatwieniach dostępu → Pobrane aplikacje włącz Tiling desktop shortcuts (jeśli wyszarzone: Informacje o aplikacji → ⋮ → Zezwól na ograniczone ustawienia)</string>
+    <string name="tiling_setup_done">wszystko gotowe · podłącz klawiaturę, aby uruchomić pulpit</string>
+    <string name="tiling_setup_done_keyboard">wszystko gotowe · pulpit jest gotowy</string>
+    <string name="tiling_setup_done_restart">debugowanie USB jest również włączone. po restarcie launcher na chwilę włącza debugowanie bezprzewodowe.</string>
+    <string name="tiling_setup_done_restart_by_hand">po restarcie telefonu włącz raz debugowanie bezprzewodowe</string>
+    <string name="tiling_setup_channel">konfiguracja kafelkowania</string>
+    <string name="tiling_setup_channel_progress">postęp konfiguracji</string>
+    <string name="tiling_setup_note_wait">konfiguracja kafelkowania</string>
+    <string name="tiling_setup_note_wait_text">w Debugowaniu bezprzewodowym kliknij Sparuj kodem</string>
+    <string name="tiling_setup_note_code">wpisz kod parowania</string>
+    <string name="tiling_setup_note_code_text">sześć cyfr wyświetlanych przez androida</string>
+    <string name="tiling_setup_note_code_action">wpisz kod</string>
+    <string name="tiling_setup_note_code_label">kod parowania</string>
+    <string name="tiling_setup_note_pairing">parowanie…</string>
+    <string name="tiling_setup_note_starting">uruchamianie pomocnika…</string>
+    <string name="tiling_setup_note_wrong">kod został odrzucony</string>
+    <string name="tiling_setup_note_wrong_text">kliknij ponownie, aby uzyskać nowy kod</string>
+    <string name="tiling_setup_note_ready">kafelkowanie gotowe</string>
+    <string name="tiling_setup_note_ready_text">podłącz klawiaturę, aby uruchomić pulpit</string>
+    <string name="tiling_setup_note_unfinished">sparowano, ale pomocnik się nie uruchomił</string>
+    <string name="tiling_setup_note_unfinished_text">dotknij, aby dokończyć</string>
+    <string name="tiling_setup_note_stop">zatrzymaj</string>
+</resources>

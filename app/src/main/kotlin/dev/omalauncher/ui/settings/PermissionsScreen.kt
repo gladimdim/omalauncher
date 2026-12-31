@@ -1,5 +1,7 @@
 package dev.omalauncher.ui.settings
 
+import androidx.compose.foundation.layout.padding
+import dev.omalauncher.ui.LocalPanelScrollEnd
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.NotificationManager
@@ -26,19 +28,17 @@ import dev.gladimdim.tiling.Tiling
 import dev.gladimdim.tiling.TilingKeyService
 import dev.omalauncher.net.LocalNetwork
 import dev.omalauncher.R
-import dev.omalauncher.system.ScreenLock
+import dev.omalauncher.ScreenAgent
 import dev.omalauncher.Runtime
+import dev.omalauncher.storage.PhoneStorage
 import dev.omalauncher.system.declares
 import dev.omalauncher.system.hasPermission
-import dev.omalauncher.ui.ActionsRow
-import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.OverlayPanel
-import dev.omalauncher.ui.Palette
+import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.ReadingWidth
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.appDetails
-import dev.omalauncher.ui.card
 import dev.omalauncher.ui.rememberAskPermission
 import dev.omalauncher.ui.rememberAskPermissions
 import dev.omalauncher.widgets.runtime.PhoneCalls
@@ -59,11 +59,13 @@ fun PermissionsScreen(
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
+    val grants = runtime.widgets.grants
     var tick by remember { mutableIntStateOf(0) }
     val changed = {
         tick++
         runtime.location.recheck()
         runtime.calendar.recheck()
+        runtime.steps.recheck()
         runtime.widgets.calls.recheck()
         runtime.widgets.sms.recheck()
         runtime.widgets.airpods.recheck()
@@ -83,6 +85,7 @@ fun PermissionsScreen(
     val askMic = rememberAskPermission(Manifest.permission.RECORD_AUDIO, then = answered)
     val askLocation = rememberAskPermission(Manifest.permission.ACCESS_COARSE_LOCATION, then = answered)
     val askCalendar = rememberAskPermission(Manifest.permission.READ_CALENDAR, then = answered)
+    val askSteps = rememberAskPermission(Manifest.permission.ACTIVITY_RECOGNITION, then = answered)
     val askCallLog = rememberAskPermission(Manifest.permission.READ_CALL_LOG, then = answered)
     val askContacts = rememberAskPermission(Manifest.permission.READ_CONTACTS, then = answered)
     val askCalling = rememberAskPermission(Manifest.permission.CALL_PHONE, then = answered)
@@ -95,10 +98,34 @@ fun PermissionsScreen(
     val askNotifications = rememberAskPermission(Manifest.permission.POST_NOTIFICATIONS, notificationSettings, answered)
     val askLocalNetwork = rememberAskPermission(LocalNetwork.PERMISSION, then = answered)
 
-    OverlayPanel(stringResource(R.string.permissions_title), onDismiss, contentWidth = ReadingWidth) {
+    fun turnOn(
+        ask: () -> Unit,
+        vararg permissions: String,
+    ) {
+        if (permissions.none(grants::unconfirmed)) return ask()
+        grants.agree(*permissions)
+        changed()
+    }
+
+    fun turnOff(vararg permissions: String) = if (grants.withdraw(*permissions)) changed() else appDetails()
+
+    OverlayPanel(stringResource(R.string.permissions_title), onDismiss, contentWidth = ReadingWidth, scrollsUnderBars = true) {
         tick
         val sdk = Build.VERSION.SDK_INT
         val notifications = context.getSystemService(NotificationManager::class.java)
+        val allFilesRow =
+            if (sdk >= Build.VERSION_CODES.R && PhoneStorage.canAskForAllFiles(context) && (runtime.bootstrap.wanted || PhoneStorage.hasAllFiles())) {
+                val allFiles: () -> Unit = { runCatching { context.startActivity(PhoneStorage.allFilesSettings(context)) } }
+                Permission(
+                    R.string.permissions_all_files,
+                    stringResource(R.string.permissions_all_files_uses, PhoneStorage.GUEST),
+                    PhoneStorage.hasAllFiles(),
+                    allFiles,
+                    allFiles,
+                )
+            } else {
+                null
+            }
         val rows =
             listOfNotNull(
                 Permission(
@@ -122,13 +149,24 @@ fun PermissionsScreen(
                     askCalendar,
                     appDetails,
                 ),
+                if (context.declares(Manifest.permission.ACTIVITY_RECOGNITION)) {
+                    Permission(
+                        R.string.permissions_steps,
+                        stringResource(R.string.permissions_steps_uses),
+                        context.hasPermission(Manifest.permission.ACTIVITY_RECOGNITION),
+                        askSteps,
+                        appDetails,
+                    )
+                } else {
+                    null
+                },
                 if (context.declares(Manifest.permission.READ_CALL_LOG)) {
                     Permission(
                         R.string.permissions_call_log,
                         stringResource(R.string.permissions_call_log_uses),
-                        context.hasPermission(Manifest.permission.READ_CALL_LOG),
-                        askCallLog,
-                        appDetails,
+                        grants.allows(Manifest.permission.READ_CALL_LOG),
+                        turnOn = { turnOn(askCallLog, Manifest.permission.READ_CALL_LOG) },
+                        turnOff = { turnOff(Manifest.permission.READ_CALL_LOG) },
                     )
                 } else {
                     null
@@ -137,19 +175,19 @@ fun PermissionsScreen(
                     Permission(
                         R.string.permissions_sms,
                         stringResource(R.string.permissions_sms_uses),
-                        context.hasPermission(Manifest.permission.READ_SMS) && context.hasPermission(Manifest.permission.SEND_SMS),
-                        askSms,
-                        appDetails,
+                        grants.allows(Manifest.permission.READ_SMS) && grants.allows(Manifest.permission.SEND_SMS),
+                        turnOn = { turnOn(askSms, Manifest.permission.READ_SMS, Manifest.permission.SEND_SMS) },
+                        turnOff = { turnOff(Manifest.permission.READ_SMS, Manifest.permission.SEND_SMS) },
                     )
                 } else {
                     null
                 },
-                if (runtime.gestures.canLock) {
-                    val accessibility: () -> Unit = { runCatching { context.startActivity(ScreenLock.settings()) } }
+                if (ScreenAgent.declared(context)) {
+                    val accessibility: () -> Unit = { runCatching { context.startActivity(ScreenAgent.settings()) } }
                     Permission(
-                        R.string.permissions_screen_lock,
-                        stringResource(R.string.permissions_screen_lock_uses),
-                        ScreenLock.on,
+                        R.string.permissions_screen_agent,
+                        stringResource(R.string.permissions_screen_agent_uses),
+                        ScreenAgent.on,
                         accessibility,
                         accessibility,
                     )
@@ -237,9 +275,10 @@ fun PermissionsScreen(
                     { Tiling.openAccessibilitySettings(context) },
                 ),
             )
-        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (runtime.bootstrap.wanted) PhoneFoldersRow(runtime.phoneFolders)
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(LocalPanelScrollEnd.current), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             BasicText(stringResource(R.string.permissions_note), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+            if (runtime.bootstrap.wanted) PhoneFoldersRow(runtime.phoneFolders)
+            allFilesRow?.let { PermissionRow(it) }
             for (row in rows) PermissionRow(row)
         }
     }
@@ -248,29 +287,4 @@ fun PermissionsScreen(
 @Composable
 private fun PermissionRow(row: Permission) {
     SwitchRow(stringResource(row.title), stringResource(if (row.granted) R.string.permissions_on else R.string.permissions_off, row.uses), row.granted, row.turnOn, row.turnOff)
-}
-
-@Composable
-internal fun SwitchRow(
-    title: String,
-    status: String,
-    on: Boolean,
-    turnOn: () -> Unit,
-    turnOff: () -> Unit,
-) {
-    ActionsRow(
-        Modifier.card(),
-        actions = {
-            if (on) {
-                BracketAction(stringResource(R.string.linux_gpu_turn_off), Palette.red, onClick = turnOff)
-            } else {
-                BracketAction(stringResource(R.string.linux_gpu_turn_on), Palette.accent, onClick = turnOn)
-            }
-        },
-    ) {
-        Column {
-            BasicText(title, style = Mono.copy(fontSize = TextSize.Item))
-            BasicText(status, style = Mono.copy(color = if (on) Palette.green else Palette.muted, fontSize = TextSize.Small))
-        }
-    }
 }

@@ -1,5 +1,6 @@
 package dev.omalauncher.ui.store
 
+import dev.omalauncher.ui.LocalPanelScrollEnd
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
@@ -68,10 +69,10 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.CodeBlock
-import dev.omalauncher.ui.LauncherStyle
+import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.OverlayPanel
-import dev.omalauncher.ui.Palette
+import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.ReadingWidth
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.passesKeys
@@ -100,12 +101,12 @@ fun ShareWidgetScreen(
     var showSource by remember(file) { mutableStateOf(false) }
 
     val shareCode = remember { FocusRequester() }
-    OverlayPanel(stringResource(R.string.store_share_title, name), onDismiss, contentWidth = ReadingWidth) {
+    OverlayPanel(stringResource(R.string.store_share_title, name), onDismiss, contentWidth = ReadingWidth, scrollsUnderBars = true) {
         val prepared = prepared ?: return@OverlayPanel
         val text = prepared.text
         val link = prepared.link
         val code = pasted ?: prepared.code
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalPanelScrollEnd.current), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (text != null) {
                 FlowRow {
                     BracketAction(stringResource(if (showSource) R.string.store_hide_file else R.string.store_show_file), Palette.accent) { showSource = !showSource }
@@ -144,7 +145,7 @@ fun ShareWidgetScreen(
                                                 val id = withContext(Dispatchers.IO) { Paste.upload(Share.minify(text), userAgent()) }
                                                 withContext(Dispatchers.Default) { qrCode(Share.pasteLink(id)) }
                                             }.onSuccess { pasted = it }
-                                                .onFailure { uploadError = (it as? ShareError)?.message ?: resources.getString(R.string.store_something_wrong) }
+                                                .onFailure { uploadError = (it as? ShareError)?.text(resources) ?: resources.getString(R.string.store_something_wrong) }
                                             uploading = false
                                         }
                                     }
@@ -170,7 +171,7 @@ fun ShareWidgetScreen(
                         if (code != null) {
                             BracketAction(stringResource(R.string.store_share_code), Palette.accent, Modifier.focusRequester(shareCode)) {
                                 scope.launch {
-                                    val uri = withContext(Dispatchers.IO) { qrImage(context, code, Submit.slug(name)) }
+                                    val uri = context.orToast({ resources.getString(R.string.files_cant_hand_over, name) }) { withContext(Dispatchers.IO) { qrImage(context, code, Submit.slug(name)) } } ?: return@launch
                                     val send =
                                         Intent(Intent.ACTION_SEND)
                                             .setType("image/png")
@@ -179,7 +180,7 @@ fun ShareWidgetScreen(
                                             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                     // The chooser's preview reads the image through the clip.
                                     send.clipData = ClipData.newRawUri(resources.getString(R.string.store_share_code_clip, name), uri)
-                                    context.startActivity(Intent.createChooser(send, resources.getString(R.string.store_share_chooser, name)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                                    runCatching { context.startActivity(Intent.createChooser(send, resources.getString(R.string.store_share_chooser, name)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                                 }
                             }
                         }
@@ -215,7 +216,7 @@ fun ShareWidgetScreen(
 
 /**
  * The longest whole-widget link the share sheet and the clipboard get: both go through a binder transaction, which
- * fails past about 1 MB (two bytes a character), and a widget near [Review.MAX_BYTES] makes a link of ~400K.
+ * fails past about 1 MB (two bytes a character), and a widget near [Review.MAX_BYTES] makes a link of ~600K.
  */
 private const val MAX_SENT_LINK = 100_000
 
@@ -260,7 +261,7 @@ private fun StoreIssue(
                 .onSuccess { id ->
                     val url = Submit.issueUrl(Market.REPO, spec.name, Catalog.metaText(spec.program?.meta?.get("description")).orEmpty(), id, spec.kind)
                     if (!context.openUrl(url)) error = resources.getString(R.string.store_no_browser, url)
-                }.onFailure { error = (it as? ShareError)?.message ?: resources.getString(R.string.store_something_wrong) }
+                }.onFailure { error = (it as? ShareError)?.text(resources) ?: resources.getString(R.string.store_something_wrong) }
             uploading = false
         }
     }

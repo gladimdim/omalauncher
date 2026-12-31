@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tiling_setup_title">ställ in tiling</string>
+    <string name="tiling_setup_intro">skrivbordet öppnar appar som fönster via en liten hjälpare med felsökningsrättigheter. ställs in en gång.</string>
+    <string name="tiling_setup_unsupported">skrivbordet kräver android 13 eller nyare</string>
+    <string name="tiling_setup_allow">tillåt</string>
+    <string name="tiling_setup_try_again">försök igen</string>
+    <string name="tiling_setup_about_phone">om telefonen</string>
+    <string name="tiling_setup_open_developer">utvecklaralternativ</string>
+    <string name="tiling_setup_open_accessibility">tillgänglighet</string>
+    <string name="tiling_setup_notifications">tillåt aviseringar</string>
+    <string name="tiling_setup_notifications_text">parkopplingskoden skrivs i en avisering: android drar tillbaka den om inställningarna stängs</string>
+    <string name="tiling_setup_local_network">tillåt lokalt nätverk</string>
+    <string name="tiling_setup_local_network_text">utan detta döljer android 17 telefonens felsökningsport</string>
+    <string name="tiling_setup_developer">utvecklaralternativ</string>
+    <string name="tiling_setup_developer_text">tryck sju gånger på Byggnummer under Om telefonen (samsung: Programvaruinfo · xiaomi: OS-version)</string>
+    <string name="tiling_setup_debugging">trådlös felsökning</string>
+    <string name="tiling_setup_debugging_text">anslut till wi-fi och slå på Trådlös felsökning i Utvecklaralternativ</string>
+    <string name="tiling_setup_debugging_again_text">trådlös felsökning är av: slå på den i Utvecklaralternativ</string>
+    <string name="tiling_setup_pair">parkoppla</string>
+    <string name="tiling_setup_pair_text">1. tryck på texten Trådlös felsökning (inte reglaget)
+2. tryck Parkoppla enhet med kod och anteckna de sex siffrorna
+3. skriv in dem i aviseringen utan att lämna inställningarna</string>
+    <string name="tiling_setup_pair_waiting">väntar på parkopplingsdialog…</string>
+    <string name="tiling_setup_pair_found">dialog hittad · skriv in koden i aviseringen</string>
+    <string name="tiling_setup_pairing">parkopplar…</string>
+    <string name="tiling_setup_pair_wrong">koden godkändes inte · begär en ny kod</string>
+    <string name="tiling_setup_pair_again">telefonen godtar inte nyckeln längre · parkoppla igen</string>
+    <string name="tiling_setup_pair_failed">parkopplingen misslyckades · försök igen</string>
+    <string name="tiling_setup_helper">fönsterhjälpare</string>
+    <string name="tiling_setup_helper_starting">startar…</string>
+    <string name="tiling_setup_helper_silent">hjälparen startade men svarade inte</string>
+    <string name="tiling_setup_helper_failed">hjälparen kunde inte startas</string>
+    <string name="tiling_setup_keys">tangentbordsgenvägar</string>
+    <string name="tiling_setup_keys_starting">slår på…</string>
+    <string name="tiling_setup_keys_manual">android slog inte på dem. under Tillgänglighet → Hämtade appar, slå på Tiling desktop shortcuts (om grå: Appinfo → ⋮ → Tillåt begränsade inställningar)</string>
+    <string name="tiling_setup_done">allt klart · anslut ett tangentbord för att starta skrivbordet</string>
+    <string name="tiling_setup_done_keyboard">allt klart · skrivbordet är redo</string>
+    <string name="tiling_setup_done_restart">USB-felsökning är också på. efter omstart slår startaren kort på trådlös felsökning.</string>
+    <string name="tiling_setup_done_restart_by_hand">slå på trådlös felsökning en gång efter omstart</string>
+    <string name="tiling_setup_channel">tiling-inställning</string>
+    <string name="tiling_setup_channel_progress">inställningsstatus</string>
+    <string name="tiling_setup_note_wait">ställer in tiling</string>
+    <string name="tiling_setup_note_wait_text">tryck Parkoppla enhet med kod</string>
+    <string name="tiling_setup_note_code">ange parkopplingskoden</string>
+    <string name="tiling_setup_note_code_text">de sex siffrorna som android visar</string>
+    <string name="tiling_setup_note_code_action">ange kod</string>
+    <string name="tiling_setup_note_code_label">parkopplingskod</string>
+    <string name="tiling_setup_note_pairing">parkopplar…</string>
+    <string name="tiling_setup_note_starting">startar fönsterhjälpare…</string>
+    <string name="tiling_setup_note_wrong">koden godkändes inte</string>
+    <string name="tiling_setup_note_wrong_text">tryck igen för en ny kod</string>
+    <string name="tiling_setup_note_ready">tiling är klart</string>
+    <string name="tiling_setup_note_ready_text">anslut ett tangentbord för att starta skrivbordet</string>
+    <string name="tiling_setup_note_unfinished">parkopplad, men hjälparen startade inte</string>
+    <string name="tiling_setup_note_unfinished_text">tryck för att slutföra</string>
+    <string name="tiling_setup_note_stop">stoppa</string>
+</resources>

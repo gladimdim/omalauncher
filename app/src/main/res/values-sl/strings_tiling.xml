@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tiling_setup_title">nastavi ploščice</string>
+    <string name="tiling_setup_intro">namizje odpira aplikacije kot okna prek majhnega pomočnika s pravicami za odpravljanje napak. nastavi se enkrat.</string>
+    <string name="tiling_setup_unsupported">namizje s ploščicami zahteva android 13 ali novejši</string>
+    <string name="tiling_setup_allow">dovoli</string>
+    <string name="tiling_setup_try_again">poskusi znova</string>
+    <string name="tiling_setup_about_phone">o telefonu</string>
+    <string name="tiling_setup_open_developer">možnosti za razvijalce</string>
+    <string name="tiling_setup_open_accessibility">dostopnost</string>
+    <string name="tiling_setup_notifications">dovoli obvestila</string>
+    <string name="tiling_setup_notifications_text">kodo za seznanjanje vpišete v obvestilo: android jo umakne ob izhodu iz nastavitev</string>
+    <string name="tiling_setup_local_network">dovoli lokalno omrežje</string>
+    <string name="tiling_setup_local_network_text">brez tega android 17 skrije vrata za odpravljanje napak</string>
+    <string name="tiling_setup_developer">možnosti za razvijalce</string>
+    <string name="tiling_setup_developer_text">v «O telefonu» sedemkrat tapnite «Številka gradnje» (samsung: Podatki o programski opremi · xiaomi: Različica OS)</string>
+    <string name="tiling_setup_debugging">brezžično odpravljanje napak</string>
+    <string name="tiling_setup_debugging_text">povežite se v wi-fi in vklopite brezžično odpravljanje napak</string>
+    <string name="tiling_setup_debugging_again_text">brezžično odpravljanje napak je izklopljeno: vklopite ga v možnostih za razvijalce</string>
+    <string name="tiling_setup_pair">seznani</string>
+    <string name="tiling_setup_pair_text">1. tapnite besedilo Brezžično odpravljanje napak (ne stikala)
+2. tapnite Seznani napravo s kodo in si zapomnite šest števk
+3. vpišite jih v obvestilo brez zapuščanja nastavitev</string>
+    <string name="tiling_setup_pair_waiting">čakanje na pogovorno okno za seznanjanje…</string>
+    <string name="tiling_setup_pair_found">okno najdeno · vpišite kodo v obvestilo</string>
+    <string name="tiling_setup_pairing">seznanjanje…</string>
+    <string name="tiling_setup_pair_wrong">koda ni bila sprejeta · zahtevajte novo kodo</string>
+    <string name="tiling_setup_pair_again">telefon ne sprejema več ključa · seznanite znova</string>
+    <string name="tiling_setup_pair_failed">seznanjanje ni uspelo · poskusite znova</string>
+    <string name="tiling_setup_helper">pomočnik oken</string>
+    <string name="tiling_setup_helper_starting">zaganjanje…</string>
+    <string name="tiling_setup_helper_silent">pomočnik se je zagnal, a ni odgovoril</string>
+    <string name="tiling_setup_helper_failed">pomočnika ni bilo mogoče zagnati</string>
+    <string name="tiling_setup_keys">bližnjice tipkovnice</string>
+    <string name="tiling_setup_keys_starting">vklapljanje…</string>
+    <string name="tiling_setup_keys_manual">android jih ni vklopil. v Dostopnost → Prenesene aplikacije vklopite Tiling desktop shortcuts (če je sivo: Podatki o aplikaciji → ⋮ → Dovoli omejene nastavitve)</string>
+    <string name="tiling_setup_done">vse pripravljeno · povežite tipkovnico za zagon</string>
+    <string name="tiling_setup_done_keyboard">vse pripravljeno · namizje je pripravljeno</string>
+    <string name="tiling_setup_done_restart">tudi odpravljanje napak USB je vklopljeno. po ponovnem zagonu zaganjalnik za kratek čas vklopi brezžično odpravljanje.</string>
+    <string name="tiling_setup_done_restart_by_hand">po ponovnem zagonu enkrat vklopite brezžično odpravljanje napak</string>
+    <string name="tiling_setup_channel">nastavitev ploščic</string>
+    <string name="tiling_setup_channel_progress">napredek nastavitve</string>
+    <string name="tiling_setup_note_wait">nastavitev ploščic</string>
+    <string name="tiling_setup_note_wait_text">tapnite Seznani napravo s kodo</string>
+    <string name="tiling_setup_note_code">vnesite kodo za seznanjanje</string>
+    <string name="tiling_setup_note_code_text">šest števk, ki jih prikazuje android</string>
+    <string name="tiling_setup_note_code_action">vnesi kodo</string>
+    <string name="tiling_setup_note_code_label">koda za seznanjanje</string>
+    <string name="tiling_setup_note_pairing">seznanjanje…</string>
+    <string name="tiling_setup_note_starting">zaganjanje pomočnika…</string>
+    <string name="tiling_setup_note_wrong">koda ni bila sprejeta</string>
+    <string name="tiling_setup_note_wrong_text">tapnite znova za novo kodo</string>
+    <string name="tiling_setup_note_ready">ploščice so pripravljene</string>
+    <string name="tiling_setup_note_ready_text">povežite tipkovnico za zagon</string>
+    <string name="tiling_setup_note_unfinished">seznanjeno, a pomočnik se ni zagnal</string>
+    <string name="tiling_setup_note_unfinished_text">tapnite za dokončanje</string>
+    <string name="tiling_setup_note_stop">ustavi</string>
+</resources>

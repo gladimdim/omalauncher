@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tiling_setup_title">määritä ruudutus</string>
+    <string name="tiling_setup_intro">ruudutustyöpöytä avaa sovellukset ikkunoina pienen apurin avulla. määritys tehdään kerran ja kestää minuutin.</string>
+    <string name="tiling_setup_unsupported">ruudutustyöpöytä vaatii android 13:n tai uudemman</string>
+    <string name="tiling_setup_allow">salli</string>
+    <string name="tiling_setup_try_again">yritä uudelleen</string>
+    <string name="tiling_setup_about_phone">tietoja puhelimesta</string>
+    <string name="tiling_setup_open_developer">kehittäjäasetukset</string>
+    <string name="tiling_setup_open_accessibility">esteettömyys</string>
+    <string name="tiling_setup_notifications">salli ilmoitukset</string>
+    <string name="tiling_setup_notifications_text">pariliitoskoodi kirjoitetaan ilmoitukseen: android peruu koodin heti kun asetuksista poistutaan</string>
+    <string name="tiling_setup_local_network">salli lähiverkko</string>
+    <string name="tiling_setup_local_network_text">ilman tätä android 17 piilottaa puhelimen virheenkorjausportin</string>
+    <string name="tiling_setup_developer">kehittäjäasetukset</string>
+    <string name="tiling_setup_developer_text">napauta Koontinumeron kohdasta seitsemän kertaa (samsung: Ohjelmistotiedot · xiaomi: OS-versio)</string>
+    <string name="tiling_setup_debugging">langaton virheenkorjaus</string>
+    <string name="tiling_setup_debugging_text">yhdistä wi-fiin ja ota sitten langaton virheenkorjaus käyttöön kehittäjäasetuksissa</string>
+    <string name="tiling_setup_debugging_again_text">langaton virheenkorjaus on pois: ota se käyttöön kehittäjäasetuksissa</string>
+    <string name="tiling_setup_pair">pariliitos</string>
+    <string name="tiling_setup_pair_text">1. napauta Kehittäjäasetuksissa tekstiä Langaton virheenkorjaus (ei kytkintä)
+2. napauta Pariliitä laite koodilla ja katso kuusi numeroa
+3. kirjoita ne ilmoitukseen poistumatta androidin asetuksista</string>
+    <string name="tiling_setup_pair_waiting">odotetaan pariliitosikkunaa…</string>
+    <string name="tiling_setup_pair_found">ikkuna löytyi · kirjoita koodi ilmoitukseen</string>
+    <string name="tiling_setup_pairing">pariliitetään…</string>
+    <string name="tiling_setup_pair_wrong">koodia ei hyväksytty · pyydä uusi koodi</string>
+    <string name="tiling_setup_pair_again">puhelin ei enää hyväksy avainta · pariliitä uudelleen</string>
+    <string name="tiling_setup_pair_failed">pariliitos epäonnistui · yritä uudelleen</string>
+    <string name="tiling_setup_helper">ikkuna-apuri</string>
+    <string name="tiling_setup_helper_starting">käynnistetään…</string>
+    <string name="tiling_setup_helper_silent">apuri käynnistyi mutta ei vastannut</string>
+    <string name="tiling_setup_helper_failed">apuria ei voitu käynnistää</string>
+    <string name="tiling_setup_keys">näppäimistön pikänäppäimet</string>
+    <string name="tiling_setup_keys_starting">otetaan käyttöön…</string>
+    <string name="tiling_setup_keys_manual">android ei ottanut niitä käyttöön. ota Esteettömyys → Ladatut sovellukset → Tiling desktop shortcuts käyttöön (jos harmaana: Sovelluksen tiedot → ⋮ → Salli rajoitetut asetukset)</string>
+    <string name="tiling_setup_done">kaikki valmista · yhdistä näppäimistö käynnistääksesi</string>
+    <string name="tiling_setup_done_keyboard">kaikki valmista · työpöytä on valmis</string>
+    <string name="tiling_setup_done_restart">USB-virheenkorjaus on myös käytössä, jotta apuri ei pysähdy. uudelleenkäynnistyksen jälkeen käynnistin kytkee langattoman virheenkorjauksen hetkeksi päälle.</string>
+    <string name="tiling_setup_done_restart_by_hand">kytke langaton virheenkorjaus kerran päälle uudelleenkäynnistyksen jälkeen</string>
+    <string name="tiling_setup_channel">ruudutuksen määritys</string>
+    <string name="tiling_setup_channel_progress">määrityksen edistyminen</string>
+    <string name="tiling_setup_note_wait">määritetään ruudutusta</string>
+    <string name="tiling_setup_note_wait_text">napauta Pariliitä laite koodilla langattomassa virheenkorjauksessa</string>
+    <string name="tiling_setup_note_code">syötä pariliitoskoodi</string>
+    <string name="tiling_setup_note_code_text">androidin näyttämät kuusi numeroa</string>
+    <string name="tiling_setup_note_code_action">syötä koodi</string>
+    <string name="tiling_setup_note_code_label">pariliitoskoodi</string>
+    <string name="tiling_setup_note_pairing">pariliitetään…</string>
+    <string name="tiling_setup_note_starting">käynnistetään ikkuna-apuria…</string>
+    <string name="tiling_setup_note_wrong">koodia ei hyväksytty</string>
+    <string name="tiling_setup_note_wrong_text">napauta Pariliitä koodilla uudelleen</string>
+    <string name="tiling_setup_note_ready">ruudutus on valmis</string>
+    <string name="tiling_setup_note_ready_text">yhdistä näppäimistö käynnistääksesi</string>
+    <string name="tiling_setup_note_unfinished">pariliitetty, mutta apuri ei käynnistynyt</string>
+    <string name="tiling_setup_note_unfinished_text">napauta viimeistelläksesi</string>
+    <string name="tiling_setup_note_stop">pysäytä</string>
+</resources>

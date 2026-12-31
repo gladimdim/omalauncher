@@ -3,6 +3,7 @@ package dev.omalauncher
 import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.app.role.RoleManager
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.Context
 import android.os.Bundle
@@ -12,6 +13,7 @@ import androidx.compose.runtime.derivedStateOf
 import android.util.Log
 import android.view.KeyEvent
 import android.view.MotionEvent
+import android.view.inputmethod.InputMethodManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.core.content.edit
@@ -23,10 +25,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
-import dev.omalauncher.ui.BrowserPages
+import dev.omalauncher.widgets.render.BrowserPages
 import dev.omalauncher.ui.ImagePicker
 import dev.omalauncher.ui.WidgetAsks
-import dev.omalauncher.ui.Palette
+import dev.omalauncher.theme.Palette
 import dev.omalauncher.theme.Style
 import dev.omalauncher.ui.KeyIndicated
 import dev.omalauncher.ui.LauncherDirection
@@ -34,8 +36,8 @@ import dev.omalauncher.ui.keyPressed
 import dev.omalauncher.ui.keysFocused
 import dev.omalauncher.ui.keysStartAgain
 import dev.omalauncher.ui.movesFocus
-import dev.omalauncher.ui.home.panelOf
-import dev.omalauncher.ui.LauncherStyle
+import dev.omalauncher.ui.home.gestureAction
+import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.ui.SystemBarsEffect
 import dev.omalauncher.ui.applySystemBars
 import dev.omalauncher.ui.showStatusBar
@@ -46,6 +48,8 @@ import dev.omalauncher.ui.TilingHome
 import dev.omalauncher.ui.attachTiling
 import dev.gladimdim.tiling.Tiling
 import dev.omalauncher.widgets.market.Share
+import dev.omalauncher.widgets.market.StoreLink
+import dev.omalauncher.backup.Backup
 import dev.omalauncher.storage.LauncherData
 import dev.omalauncher.system.AppLanguage
 
@@ -90,6 +94,8 @@ class MainActivity : ComponentActivity() {
         attachTiling(this, runtime, state)
         handleDebugExec(intent)
         handleSharedWidget(intent)
+        handleStoreLink(intent)
+        if (Backup.takeOutcomeToShow()) runtime.openSettings(SettingsPage.Backup)
         lifecycleScope.launch {
             snapshotFlow { runtime.launcherReady }.first { it }
             withResumed { requestHomeRole() }
@@ -112,7 +118,11 @@ class MainActivity : ComponentActivity() {
         if (prefs.getBoolean("home_role_asked", false)) return
         prefs.edit { putBoolean("home_role_asked", true) }
         @Suppress("DEPRECATION")
-        startActivityForResult(roles.createRequestRoleIntent(RoleManager.ROLE_HOME), 1)
+        try {
+            startActivityForResult(roles.createRequestRoleIntent(RoleManager.ROLE_HOME), 1)
+        } catch (e: ActivityNotFoundException) {
+            Log.w("home", "this phone can't ask for the home app", e)
+        }
     }
 
     /** Debug builds: `--es exec foot`, or `--es theme kanagawa` (scripts/collage-captures.sh). */
@@ -133,7 +143,7 @@ class MainActivity : ComponentActivity() {
         if (intent.action != Intent.ACTION_VIEW) return
         val data = intent.data
         val link =
-            intent.getStringExtra("widget")
+            runCatching { intent.getStringExtra("widget") }.getOrNull()
                 ?: data?.takeIf { it.host == Share.HOST && it.path.orEmpty().startsWith(Share.PATH) }?.toString()
                 ?: return
         state.shared = link
@@ -142,6 +152,12 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         Tiling.detach(this)
         super.onDestroy()
+    }
+
+    private fun handleStoreLink(intent: Intent) {
+        if (intent.action != Intent.ACTION_VIEW) return
+        val link = intent.dataString?.let(StoreLink::of) ?: return
+        runtime.openStoreLink(link)
     }
 
     override fun onResume() {
@@ -176,10 +192,19 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (application !is App) return
         val nothingOpen =
             state.drawer.value == 0f && state.pulled == null && !state.homeMenuOpen && state.shared == null &&
                 state.sharing == null && runtime.widgets.openScreen == null && state.editing == null
-        if (!away && nothingOpen && intent.hasCategory(Intent.CATEGORY_HOME)) state.onHomeAgain()
+        val homePressed = !away && intent.hasCategory(Intent.CATEGORY_HOME)
+        if (homePressed && nothingOpen) state.onHomeAgain()
+        if (homePressed) {
+            runtime.terminals.deactivate()
+            currentFocus?.let {
+                getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(it.windowToken, 0)
+                it.clearFocus()
+            }
+        }
         state.close()
         if (!away) state.closePull()
         state.closeScreens()
@@ -187,6 +212,7 @@ class MainActivity : ComponentActivity() {
         state.editing = null
         handleDebugExec(intent)
         handleSharedWidget(intent)
+        handleStoreLink(intent)
     }
 
     /** Fork: three fingers swiped sideways switch the tiling desktop's workspace, wherever on the window they are. */
@@ -216,6 +242,11 @@ class MainActivity : ComponentActivity() {
             if (keysStartAgain(window.decorView) || !keysFocused(window.decorView) && state.focusHome()) return true
         }
         return super.dispatchKeyEvent(event) || escapeAsBack(event)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && application is App) runtime.server.clipboardChanged()
     }
 
     override fun onStart() {
@@ -253,7 +284,7 @@ class MainActivity : ComponentActivity() {
                 if (state.pulled != null) {
                     state.closePull()
                 } else {
-                    state.openPull(runtime.panelOf(runtime.gestures.swipeDown) ?: return false)
+                    (runtime.gestureAction(runtime.gestures.swipeDown, state) ?: return false)()
                 }
             KeyEvent.KEYCODE_A -> state.promptRequest = PromptRequest.Type
             in KeyEvent.KEYCODE_1..KeyEvent.KEYCODE_9 -> state.requestedPage = keyCode - KeyEvent.KEYCODE_0

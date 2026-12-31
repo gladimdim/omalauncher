@@ -75,6 +75,14 @@ fun seedUnfolded(
     }
 }
 
+fun coveredByPlaced(
+    tiles: Map<String, Cell?>,
+    placed: Set<String>,
+): Set<String> {
+    val taken = tiles.filterKeys { it in placed }.values.filterNotNull()
+    return tiles.filter { (key, cell) -> key !in placed && cell != null && taken.any { it.overlaps(cell) } }.keys
+}
+
 class WidgetLayout(
     context: Context,
 ) {
@@ -157,27 +165,32 @@ class WidgetLayout(
 
     fun regrid(
         to: Int,
-        tiles: List<List<HomeItem>>,
         screen: Screen = Screen.MAIN,
+        tilesOn: (Screen) -> List<List<HomeItem>>,
     ) {
         val from = columnsOf(screen)
         if (to == from) return
-        val minWidth = tiles.flatten().associate { it.key to it.minSize.first }
         val on = Screen.entries.filter { if (screen.ownColumns) it == screen else !it.ownColumns }
         for (s in on) {
-            val screenCells = cellsOf.getValue(s)
-            for ((key, c) in screenCells.toMap()) screenCells[key] = c.rescaled(from, to, minWidth[key] ?: 1)
+            val cells = cellsOf.getValue(s)
+            val tiles = tilesOn(s)
+            val minWidth = tiles.flatten().associate { it.key to it.minSize.first }
+            for ((key, c) in cells.toMap()) cells[key] = c.rescaled(from, to, minWidth[key] ?: 1)
+            tiles.forEach { dropCovered(it, cells) }
         }
         columnsBy[screen]?.let { it.intValue = to } ?: run { mainColumns = to }
-        val cells = cellsOf.getValue(screen)
-        for (items in tiles) {
-            val kept = ArrayList<Cell>()
-            for (item in items) {
-                val c = cells[item.key]?.let { if (item.resizable) it else it.copy(w = 1, h = 1) } ?: continue
-                if (kept.any { it.overlaps(c) }) cells.remove(item.key) else kept += c
-            }
-        }
         save()
+    }
+
+    private fun dropCovered(
+        page: List<HomeItem>,
+        cells: MutableMap<String, Cell>,
+    ) {
+        val kept = ArrayList<Cell>()
+        for (item in page) {
+            val c = cells[item.key]?.let { if (item.resizable) it else it.copy(w = 1, h = 1) } ?: continue
+            if (kept.any { it.overlaps(c) }) cells.remove(item.key) else kept += c
+        }
     }
 
     fun page(
@@ -308,6 +321,34 @@ class WidgetLayout(
     fun remove(name: String) {
         for (c in cellsOf.values) c.remove(name)
         for (p in pagesOf.values) p.remove(name)
+        pageStamp++
+        save()
+    }
+
+    class Places(
+        val keys: Set<String>,
+        val cells: Map<Screen, Map<String, Cell>>,
+        val pages: Map<Screen, Map<String, Int>>,
+    )
+
+    fun places(keys: Set<String>) =
+        Places(
+            keys,
+            cellsOf.mapValues { (_, cells) -> cells.filterKeys { it in keys } },
+            pagesOf.mapValues { (_, pages) -> pages.filterKeys { it in keys } },
+        )
+
+    fun putBack(places: Places) {
+        for (screen in Screen.entries) {
+            val cells = cellsOf.getValue(screen)
+            val pages = pagesOf.getValue(screen)
+            for (key in places.keys) {
+                cells.remove(key)
+                pages.remove(key)
+            }
+            cells.putAll(places.cells.getValue(screen))
+            pages.putAll(places.pages.getValue(screen))
+        }
         pageStamp++
         save()
     }

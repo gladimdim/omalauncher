@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tiling_setup_title">postavi popločavanje</string>
+    <string name="tiling_setup_intro">radna površina otvara aplikacije kao prozore putem malog pomoćnika s pravima otklanjanja pogrešaka. postavlja se jednom.</string>
+    <string name="tiling_setup_unsupported">radna površina zahtijeva android 13 ili noviji</string>
+    <string name="tiling_setup_allow">dopusti</string>
+    <string name="tiling_setup_try_again">pokušaj ponovno</string>
+    <string name="tiling_setup_about_phone">o telefonu</string>
+    <string name="tiling_setup_open_developer">opcije za razvojne programere</string>
+    <string name="tiling_setup_open_accessibility">pristupačnost</string>
+    <string name="tiling_setup_notifications">dopusti obavijesti</string>
+    <string name="tiling_setup_notifications_text">kôd za uparivanje unosi se u obavijest: android ga skriva čim se postavke zatvore</string>
+    <string name="tiling_setup_local_network">dopusti lokalnu mrežu</string>
+    <string name="tiling_setup_local_network_text">bez toga android 17 skriva port za otklanjanje pogrešaka</string>
+    <string name="tiling_setup_developer">opcije za razvojne programere</string>
+    <string name="tiling_setup_developer_text">u «O telefonu» dodirnite «Broj međuverzije» sedam puta (samsung: Informacije o softveru · xiaomi: Verzija OS-a)</string>
+    <string name="tiling_setup_debugging">bežično otklanjanje pogrešaka</string>
+    <string name="tiling_setup_debugging_text">povežite se na wi-fi i uključite bežično otklanjanje pogrešaka</string>
+    <string name="tiling_setup_debugging_again_text">bežično otklanjanje pogrešaka je isključeno: uključite ga u opcijama za razvojne programere</string>
+    <string name="tiling_setup_pair">upari</string>
+    <string name="tiling_setup_pair_text">1. dodirnite tekst Bežično otklanjanje pogrešaka (ne prekidač)
+2. dodirnite Upari uređaj kodom i zapamtite šest znamenki
+3. unesite ih u obavijest bez napuštanja postavki</string>
+    <string name="tiling_setup_pair_waiting">čekanje dijaloga za uparivanje…</string>
+    <string name="tiling_setup_pair_found">dijalog pronađen · unesite kôd u obavijest</string>
+    <string name="tiling_setup_pairing">uparivanje…</string>
+    <string name="tiling_setup_pair_wrong">kôd nije prihvaćen · zatražite novi kôd</string>
+    <string name="tiling_setup_pair_again">telefon više ne prihvaća ključ · uparite ponovno</string>
+    <string name="tiling_setup_pair_failed">uparivanje nije uspjelo · pokušajte ponovno</string>
+    <string name="tiling_setup_helper">pomoćnik prozora</string>
+    <string name="tiling_setup_helper_starting">pokretanje…</string>
+    <string name="tiling_setup_helper_silent">pomoćnik se pokrenuo ali nije odgovorio</string>
+    <string name="tiling_setup_helper_failed">pomoćnik se nije mogao pokrenuti</string>
+    <string name="tiling_setup_keys">prečaci tipkovnice</string>
+    <string name="tiling_setup_keys_starting">uključivanje…</string>
+    <string name="tiling_setup_keys_manual">android ih nije uključio. u Pristupačnost → Preuzete aplikacije uključite Tiling desktop shortcuts (ako je sivo: Podaci o aplikaciji → ⋮ → Dopusti ograničene postavke)</string>
+    <string name="tiling_setup_done">sve je spremno · povežite tipkovnicu za početak</string>
+    <string name="tiling_setup_done_keyboard">sve je spremno · radna površina je spremna</string>
+    <string name="tiling_setup_done_restart">USB otklanjanje pogrešaka je također uključeno. nakon ponovnog pokretanja pokretač nakratko uključuje bežično otklanjanje.</string>
+    <string name="tiling_setup_done_restart_by_hand">nakon ponovnog pokretanja jednom uključite bežično otklanjanje pogrešaka</string>
+    <string name="tiling_setup_channel">postavljanje popločavanja</string>
+    <string name="tiling_setup_channel_progress">napredak postavljanja</string>
+    <string name="tiling_setup_note_wait">postavljanje popločavanja</string>
+    <string name="tiling_setup_note_wait_text">dodirnite Upari uređaj kodom</string>
+    <string name="tiling_setup_note_code">unesite kôd za uparivanje</string>
+    <string name="tiling_setup_note_code_text">šest znamenki koje prikazuje android</string>
+    <string name="tiling_setup_note_code_action">unesi kôd</string>
+    <string name="tiling_setup_note_code_label">kôd za uparivanje</string>
+    <string name="tiling_setup_note_pairing">uparivanje…</string>
+    <string name="tiling_setup_note_starting">pokretanje pomoćnika…</string>
+    <string name="tiling_setup_note_wrong">kôd nije prihvaćen</string>
+    <string name="tiling_setup_note_wrong_text">dodirnite ponovno za novi kôd</string>
+    <string name="tiling_setup_note_ready">popločavanje je spremno</string>
+    <string name="tiling_setup_note_ready_text">povežite tipkovnicu za početak</string>
+    <string name="tiling_setup_note_unfinished">upareno, ali pomoćnik se nije pokrenuo</string>
+    <string name="tiling_setup_note_unfinished_text">dodirnite za dovršetak</string>
+    <string name="tiling_setup_note_stop">zaustavi</string>
+</resources>

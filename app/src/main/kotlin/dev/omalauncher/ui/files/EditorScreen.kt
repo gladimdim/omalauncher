@@ -1,6 +1,9 @@
 package dev.omalauncher.ui.files
 
+import dev.omalauncher.storage.fileError
+import dev.omalauncher.widgets.lang.sha256Hex
 import android.content.Context
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
@@ -21,7 +24,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -42,6 +44,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -52,7 +55,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -68,11 +71,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import dev.omalauncher.R
 import dev.omalauncher.Runtime
 import dev.omalauncher.linux.GuestFs
 import dev.omalauncher.linux.shellQuote
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import dev.omalauncher.ui.BracketAction
@@ -83,9 +93,10 @@ import dev.omalauncher.ui.KeyGap
 import dev.omalauncher.ui.KeyRowHeight
 import dev.omalauncher.ui.LeftToRight
 import dev.omalauncher.ui.Mono
-import dev.omalauncher.ui.Palette
+import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.PanelFrame
 import dev.omalauncher.ui.PanelGap
+import dev.omalauncher.ui.panelInsets
 import dev.omalauncher.ui.PanelIcon
 import dev.omalauncher.ui.PanelSearchField
 import dev.omalauncher.ui.PanelTitle
@@ -111,7 +122,7 @@ internal class EditorPrefs(
         get() = prefs.getString("recent", "").orEmpty().split('\n').filter { it.isNotEmpty() }
 
     fun opened(path: String) {
-        if (path.startsWith("/tmp/") || path.substringAfterLast('/') in GIT_MESSAGES) return
+        if (isTransient(path)) return
         val list = (listOf(path) + recent.filter { it != path }).take(MAX_RECENT)
         prefs.edit { putString("recent", list.joinToString("\n")) }
     }
@@ -131,30 +142,46 @@ fun EditorScreen(
     val context = LocalContext.current
     val resources = LocalResources.current
     val fs = runtime.proot.guestFs
-    val loaded by produceState<Result<EditorFile>?>(null, path) {
-        value = withContext(Dispatchers.IO) { runCatching { readEditorFile(fs.host(path)) } }
+    val draft = remember(path) { EditorDraft.of(context, path) }
+    val loaded by produceState<Result<Opened>?>(null, path) {
+        value =
+            withContext(Dispatchers.IO) {
+                runCatching {
+                    val file = readEditorFile(fs.host(path))
+                    Opened(file, (file as? EditorFile.Text)?.let { draft.restore(path, it) })
+                }
+            }
     }
     LaunchedEffect(path) { EditorPrefs(context).opened(path) }
-    when (val file = loaded?.getOrNull()) {
+    val opened = loaded?.getOrNull()
+    when (val file = opened?.file) {
         null ->
             loaded?.exceptionOrNull()?.let { error ->
                 LaunchedEffect(error) {
-                    Toast.makeText(context, resources.getString(R.string.editor_cant_read, path.substringAfterLast('/'), error.message), Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, resources.getString(R.string.editor_cant_read, path.substringAfterLast('/'), resources.fileError(error)), Toast.LENGTH_LONG).show()
                     onExit()
                 }
             }
-        is EditorFile.Text -> EditorBody(runtime, fs, path, file, onExit)
+        is EditorFile.Text -> EditorBody(runtime, fs, path, file, opened.unsaved, draft, onFallback, onExit)
         EditorFile.TooBig, EditorFile.Binary -> LaunchedEffect(file) { onFallback() }
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+private class Opened(
+    val file: EditorFile,
+    val unsaved: Unsaved?,
+)
+
+@OptIn(ExperimentalFoundationApi::class, FlowPreview::class)
 @Composable
 private fun EditorBody(
     runtime: Runtime,
     fs: GuestFs,
     path: String,
     file: EditorFile.Text,
+    unsaved: Unsaved?,
+    draft: EditorDraft,
+    onFallback: () -> Unit,
     onExit: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -163,11 +190,15 @@ private fun EditorBody(
     val prefs = remember { EditorPrefs(context) }
     val name = path.substringAfterLast('/')
 
-    val state = remember { TextFieldState(file.text) }
+    val state = remember { TextFieldState(unsaved?.text ?: file.text) }
+    val saving = remember { EditorSave() }
     var saved by remember { mutableStateOf(file.text) }
+    var version by remember { mutableStateOf(unsaved?.version ?: file.version) }
+    var original by remember { mutableStateOf(file.original) }
     val dirty by remember { derivedStateOf { !state.text.contentEquals(saved) } }
     val indent = remember { indentUnit(file.text) }
-    var wrap by remember { mutableStateOf(prefs.wrap) }
+    val canUnwrap = remember { fitsUnwrapped(state.text.toString()) }
+    var wrap by remember { mutableStateOf(prefs.wrap || !canUnwrap) }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     val scroll = rememberScrollState()
     val editorFocus = remember { FocusRequester() }
@@ -176,31 +207,94 @@ private fun EditorBody(
     var match by remember { mutableStateOf<TextRange?>(null) }
     var menuOpen by remember { mutableStateOf(false) }
     var confirmClose by remember { mutableStateOf(false) }
+    var changedOutside by remember { mutableStateOf<ChangedOutside?>(null) }
 
     fun toast(msg: String) = Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
 
-    suspend fun save(): Boolean {
-        val text = state.text.toString()
-        val error =
+    fun exit() {
+        draft.close()
+        onExit()
+    }
+
+    suspend fun write(
+        text: String,
+        overwrite: Boolean,
+        then: () -> Unit,
+    ): Boolean {
+        val opened = version
+        val content = withLineEndingsOf(original, text)
+        val bytes = content.toByteArray()
+        val written =
             withContext(Dispatchers.IO) {
                 runCatching {
                     // Written in place, so links, permissions and hard links stay as they were.
                     val host = fs.host(path)
+                    if (!overwrite && changedSince(host, opened)) return@runCatching false
                     host.parentFile?.mkdirs()
-                    host.writeBytes(encodeEditorText(text, file.crlf))
-                }.exceptionOrNull()
+                    host.writeBytes(bytes)
+                    true
+                }
             }
-        if (error != null) {
-            toast(resources.getString(R.string.editor_cant_save, name, error.message))
-            return false
+        written.onFailure { toast(resources.getString(R.string.editor_cant_save, name, resources.fileError(it))) }
+        when (written.getOrNull()) {
+            true -> {
+                version = sha256Hex(bytes)
+                original = content
+                saved = text
+            }
+            false -> changedOutside = ChangedOutside(then)
+            null -> {}
         }
-        saved = text
-        return true
+        return written.getOrNull() == true
+    }
+
+    fun save(
+        overwrite: Boolean = false,
+        then: () -> Unit = {},
+    ) {
+        scope.launch {
+            if (saving.save({ state.text }) { text -> write(text, overwrite, then) }) then()
+        }
+    }
+
+    fun reload() {
+        scope.launch {
+            val read = withContext(Dispatchers.IO) { runCatching { readEditorFile(fs.host(path)) } }
+            read.onFailure { toast(resources.getString(R.string.editor_cant_read, name, resources.fileError(it))) }
+            when (val now = read.getOrNull()) {
+                is EditorFile.Text -> {
+                    original = now.original
+                    version = now.version
+                    saved = now.text
+                    match = null
+                    state.edit {
+                        val cursor = selection.min.coerceAtMost(now.text.length)
+                        replace(0, length, now.text)
+                        selection = TextRange(cursor)
+                    }
+                }
+                EditorFile.TooBig, EditorFile.Binary -> {
+                    draft.close()
+                    onFallback()
+                }
+                null -> {}
+            }
+        }
     }
 
     fun close() {
-        if (dirty) confirmClose = true else onExit()
+        if (dirty) confirmClose = true else exit()
     }
+
+    fun keepDraft() {
+        runCatching { if (dirty) draft.keep(Unsaved(state.text.toString(), version)) else draft.clear() }
+            .onFailure { Log.w("Editor", "can't keep the unsaved text", it) }
+    }
+
+    LaunchedEffect(Unit) {
+        snapshotFlow { Triple(state.text, saved, version) }.debounce(DRAFT_DELAY_MS).collect { withContext(Dispatchers.IO) { keepDraft() } }
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { keepDraft() }
 
     fun reveal(offset: Int) {
         val l = layout ?: return
@@ -233,7 +327,7 @@ private fun EditorBody(
         if (query != null) closeFind() else close()
     }
 
-    Column(Modifier.fillMaxSize().background(Palette.background).safeDrawingPadding().padding(PanelGap).holdsKeys(start = editorFocus)) {
+    Column(Modifier.fillMaxSize().background(Palette.background).panelInsets().holdsKeys(start = editorFocus)) {
         val q = query
         PanelFrame(
             onClose = { if (q != null) closeFind() else close() },
@@ -260,25 +354,24 @@ private fun EditorBody(
                     PanelIcon(Icons.Chevron, stringResource(R.string.editor_previous_match)) { find(backward = true) }
                     PanelIcon(Icons.Chevron, stringResource(R.string.editor_next_match), rotation = 180f) { find() }
                 } else {
-                    if (dirty) BracketAction(stringResource(R.string.editor_save), Palette.accent) { scope.launch { save() } }
+                    if (dirty) BracketAction(stringResource(R.string.editor_save), Palette.accent) { save() }
                     PanelIcon(Icons.Search, stringResource(R.string.editor_find)) { query = "" }
                     Box {
                         PanelIcon(Icons.More, stringResource(R.string.files_more)) { menuOpen = true }
                         if (menuOpen) {
                             MenuPopup(
-                                listOf(
-                                    stringResource(if (wrap) R.string.editor_no_wrap else R.string.editor_wrap) to {
+                                listOfNotNull(
+                                    (stringResource(if (wrap) R.string.editor_no_wrap else R.string.editor_wrap) to {
                                         wrap = !wrap
                                         prefs.wrap = wrap
-                                    },
+                                    }).takeIf { canUnwrap },
                                     stringResource(R.string.editor_show_in_files) to { runtime.openFiles(fs.parent(path)) },
                                     stringResource(R.string.editor_open_in_micro) to {
-                                        scope.launch {
-                                            if (!dirty || save()) {
-                                                runtime.terminal("micro ${shellQuote(path)}", name)
-                                                onExit()
-                                            }
+                                        fun openInMicro() {
+                                            runtime.terminal("micro ${shellQuote(path)}", name)
+                                            exit()
                                         }
+                                        if (dirty) save(then = ::openInMicro) else openInMicro()
                                     },
                                 ),
                                 onDismiss = { menuOpen = false },
@@ -290,7 +383,7 @@ private fun EditorBody(
         ) {
             LeftToRight {
             Row(Modifier.weight(1f).fillMaxWidth()) {
-                Gutter(state, layout, scroll, Modifier.fillMaxHeight())
+                Gutter(state, { layout }, scroll, Modifier.fillMaxHeight())
                 BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
                     val viewport = maxWidth
                     val hScroll = rememberScrollState()
@@ -345,14 +438,55 @@ private fun EditorBody(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 BracketAction(stringResource(R.string.editor_discard), Palette.red) {
                     confirmClose = false
-                    onExit()
+                    exit()
                 }
                 Box(Modifier.focusRequester(saveFocus)) {
                     BracketAction(stringResource(R.string.editor_save), Palette.accent) {
                         confirmClose = false
-                        scope.launch { if (save()) onExit() }
+                        save(then = ::exit)
                     }
                 }
+            }
+        }
+    }
+
+    changedOutside?.let { changed ->
+        ChangedOutsideDialog(
+            name,
+            onDismiss = { changedOutside = null },
+            onOverwrite = {
+                changedOutside = null
+                save(overwrite = true, then = changed.afterSaving)
+            },
+            onReload = {
+                changedOutside = null
+                reload()
+            },
+        )
+    }
+}
+
+private class ChangedOutside(
+    val afterSaving: () -> Unit,
+)
+
+private const val DRAFT_DELAY_MS = 500L
+
+@Composable
+private fun ChangedOutsideDialog(
+    name: String,
+    onDismiss: () -> Unit,
+    onOverwrite: () -> Unit,
+    onReload: () -> Unit,
+) {
+    val reloadFocus = remember { FocusRequester() }
+    DialogFrame(onDismiss = onDismiss, start = reloadFocus) {
+        BasicText(stringResource(R.string.editor_changed, name), style = Mono.copy(fontSize = TextSize.Title))
+        BasicText(stringResource(R.string.editor_changed_message), style = Mono.copy(color = Palette.muted))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            BracketAction(stringResource(R.string.editor_overwrite), Palette.red, onClick = onOverwrite)
+            Box(Modifier.focusRequester(reloadFocus)) {
+                BracketAction(stringResource(R.string.editor_reload), Palette.accent, onClick = onReload)
             }
         }
     }
@@ -361,19 +495,21 @@ private fun EditorBody(
 @Composable
 private fun Gutter(
     state: TextFieldState,
-    layout: TextLayoutResult?,
+    layout: () -> TextLayoutResult?,
     scroll: ScrollState,
     modifier: Modifier,
 ) {
-    val measurer = rememberTextMeasurer()
+    val measurer = rememberTextMeasurer(cacheSize = GutterNumbers)
     val density = LocalDensity.current
     val style = Mono.copy(color = Palette.muted, fontSize = TextSize.Large)
-    val text = state.text
-    val starts = remember(text) { lineStarts(text) }
-    val width = with(density) { measurer.measure("0".repeat(starts.size.toString().length), style).size.width.toDp() } + 8.dp
-    val cursor = state.selection.start
+    val starts by produceState(IntArray(0), state) {
+        snapshotFlow { state.text }.conflate().map { lineStarts(it) }.flowOn(Dispatchers.Default).collect { value = it }
+    }
+    val digits = starts.size.toString().length
+    val width = remember(digits, style, density) { with(density) { measurer.measure("0".repeat(digits), style).size.width.toDp() } + 8.dp }
     Canvas(modifier.width(width).reachLeft(GutterReach).clipToBounds()) {
-        val l = layout ?: return@Canvas
+        val l = layout() ?: return@Canvas
+        val cursor = state.selection.start
         // The layout trails an edit by a frame; draw only lines it already has.
         val length = l.layoutInput.text.length
         val top = scroll.value.toFloat()
@@ -392,6 +528,8 @@ private fun Gutter(
 
 private val GutterReach = 4.dp
 
+private const val GutterNumbers = 160
+
 private fun Modifier.reachLeft(by: Dp) =
     layout { measurable, constraints ->
         val reach = by.roundToPx()
@@ -401,7 +539,7 @@ private fun Modifier.reachLeft(by: Dp) =
 
 private class EditorKey(
     val label: String,
-    val icon: ImageVector? = null,
+    val icon: Painter? = null,
     val rotation: Float = 0f,
     val repeats: Boolean = false,
     val action: () -> Unit,
@@ -511,7 +649,7 @@ fun EditorHome(
 
     BackHandler(onBack = onExit)
     val close = remember { FocusRequester() }
-    Box(Modifier.fillMaxSize().background(Palette.background).safeDrawingPadding().padding(PanelGap)) {
+    Box(Modifier.fillMaxSize().background(Palette.background).panelInsets()) {
         PanelFrame(
             onClose = onExit,
             modifier = Modifier.holdsKeys(start = close),

@@ -14,6 +14,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.gladimdim.superdesktop.SdWidgets
 import dev.omalauncher.storage.LauncherData
+import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.home.LauncherState
 import dev.omalauncher.R
 

@@ -83,7 +83,7 @@ object Builtins {
 
     val constants = mapOf("pi" to Num(PI), "transparent" to Col(null, 0))
 
-    val actions = mapOf("terminal" to 1..2, "app" to 1..1, "run" to 1..1, "post" to 1..3, "url" to 1..1, "launcher" to 1..1, "refresh" to 0..1, "media" to 1..2, "androidApp" to 1..1, "copy" to 1..1, "notify" to 1..2, "volume" to 1..2, "notification" to 1..3, "screen" to 0..0, "close" to 0..0, "torch" to 1..1, "dnd" to 1..1, "share" to 1..1, "haptic" to 0..1, "sound" to 1..1, "open" to 1..1, "ask" to 1..2, "appAction" to 2..2, "workApps" to 1..1, "shortcuts" to 1..1, "send" to 2..2, "pressKey" to 1..1, "typeText" to 1..1, "latch" to 1..2, "settings" to 1..1, "pickImages" to 0..0, "speech" to 1..1, "web" to 1..1, "location" to 1..1, "airpods" to 1..2, "calendar" to 1..2, "calls" to 1..2, "paste" to 0..0, "sms" to 1..3)
+    val actions = mapOf("terminal" to 1..2, "app" to 1..1, "run" to 1..1, "post" to 1..3, "url" to 1..1, "launcher" to 1..1, "refresh" to 0..1, "media" to 1..2, "androidApp" to 1..1, "copy" to 1..1, "notify" to 1..2, "volume" to 1..2, "notification" to 1..3, "screen" to 0..0, "close" to 0..0, "torch" to 1..1, "dnd" to 1..1, "share" to 1..1, "haptic" to 0..1, "sound" to 1..1, "open" to 1..1, "ask" to 1..2, "appAction" to 2..2, "workApps" to 1..1, "shortcuts" to 1..1, "send" to 2..2, "pressKey" to 1..1, "typeText" to 1..1, "latch" to 1..2, "settings" to 1..1, "pickImages" to 0..0, "pickImage" to 0..0, "speech" to 1..1, "web" to 1..1, "location" to 1..1, "steps" to 1..1, "airpods" to 1..2, "calendar" to 1..2, "calls" to 1..2, "paste" to 0..0, "sms" to 1..3)
 
     private fun lst(items: List<Value>) = Lst(capped(items))
 
@@ -176,7 +176,9 @@ object Builtins {
     ): Gradient {
         val colors = a.list(coords).mapNotNull { color(it, a.host) }
         if (colors.size < 2) throw WidgetError("a gradient needs at least two colors")
-        return Gradient(radial, (0 until coords).map { a.num(it).toFloat() }, colors)
+        val at = (0 until coords).map { a.num(it).toFloat() }
+        if (!at.all { it.isFinite() }) throw WidgetError("a gradient's points must be numbers, not NaN or infinity")
+        return Gradient(radial, at, colors)
     }
 
     private val regexCache = HashMap<String, Regex>()
@@ -287,10 +289,13 @@ object Builtins {
             val f = runCatching { timeFormat(pattern, "en") }.getOrElse { throw WidgetError("bad time pattern '$pattern'") }
             val t = runCatching { f.parse(s) }.getOrNull() ?: return Null
             val today = LocalDate.now(zone)
+            fun part(field: ChronoField) = if (t.isSupported(field)) t.get(field) else null
+            val year = part(ChronoField.YEAR)
+            val month = part(ChronoField.MONTH_OF_YEAR)
             val date =
                 t.query(TemporalQueries.localDate())
-                    ?: if (t.isSupported(ChronoField.MONTH_OF_YEAR) && t.isSupported(ChronoField.DAY_OF_MONTH)) {
-                        runCatching { today.withMonth(t.get(ChronoField.MONTH_OF_YEAR)).withDayOfMonth(t.get(ChronoField.DAY_OF_MONTH)) }.getOrNull() ?: return Null
+                    ?: if (year != null || month != null) {
+                        runCatching { LocalDate.of(year ?: today.year, month ?: 1, part(ChronoField.DAY_OF_MONTH) ?: 1) }.getOrNull() ?: return Null
                     } else {
                         today
                     }
@@ -583,7 +588,7 @@ object Builtins {
                 Builtin(2, 2) { a ->
                     bool(
                         when (val v = a[0]) {
-                            is Lst -> a[1] in v.items
+                            is Lst -> v.items.any { withoutNegativeZero(it) == withoutNegativeZero(a[1]) }
                             is Obj -> a.str(1) in v.fields
                             else -> a.str(0).contains(a.str(1))
                         },
@@ -709,8 +714,8 @@ object Builtins {
             "drop" to Builtin(2, 2) { a -> a.int(1, 0).let { k -> if (a[0] is Str) Str(a.str(0).drop(k.coerceAtLeast(0))) else lst(a.list(0).drop(k.coerceAtLeast(0))) } },
             "first" to Builtin(1, 1) { a -> a.list(0).firstOrNull() ?: Null },
             "last" to Builtin(1, 1) { a -> a.list(0).lastOrNull() ?: Null },
-            "indexOf" to Builtin(2, 2) { a -> n(a.list(0).indexOf(a[1]).toDouble()) },
-            "unique" to Builtin(1, 1) { a -> lst(a.list(0).distinct()) },
+            "indexOf" to Builtin(2, 2) { a -> n(a.list(0).indexOfFirst { withoutNegativeZero(it) == withoutNegativeZero(a[1]) }.toDouble()) },
+            "unique" to Builtin(1, 1) { a -> lst(a.list(0).distinctBy(::withoutNegativeZero)) },
             "chunk" to
                 Builtin(2, 2) { a ->
                     val l = a.list(0)
@@ -905,11 +910,13 @@ object Builtins {
             }
         }
 
+    private fun withoutNegativeZero(v: Value): Value = if (v is Num) Num(v.v + 0.0) else v
+
     private fun equal(
         a: Value,
         b: Value,
     ): Boolean {
-        if (a == b) return true
+        if (a == b || a is Num && b is Num && a.v == b.v) return true
         if (a is Num && b is Str || a is Str && b is Num) return a.num() != null && a.num() == b.num()
         return false
     }
@@ -931,3 +938,12 @@ fun urlEncode(s: String): String = URLEncoder.encode(s, "UTF-8").replace("+", "%
 
 /** Java's older code for Indonesian, in, is id here. */
 fun phoneLanguage(): String = Locale.getDefault().toLanguageTag().substringBefore('-').lowercase()
+
+internal const val TRADITIONAL_CHINESE = "zht"
+
+private val TRADITIONAL_CHINESE_REGIONS = setOf("TW", "HK", "MO")
+
+fun textsLanguage(locale: Locale = Locale.getDefault()): String {
+    val traditional = locale.language == "zh" && (locale.script == "Hant" || locale.script == "" && locale.country in TRADITIONAL_CHINESE_REGIONS)
+    return if (traditional) TRADITIONAL_CHINESE else phoneLanguage()
+}

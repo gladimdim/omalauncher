@@ -1,17 +1,24 @@
 package dev.omalauncher.ui.files
 
+import dev.omalauncher.widgets.lang.sha256Hex
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
 import java.nio.charset.CodingErrorAction
+import dev.omalauncher.storage.extension
 
 /** A text field lays out all of its text, and that gets slow: files past this go to micro. */
 internal const val EDITOR_MAX_BYTES = 1L shl 20
 
+internal const val EDITOR_MAX_LINES = 50_000
+
+internal const val EDITOR_MAX_UNWRAPPED = 50_000
+
 internal sealed interface EditorFile {
     data class Text(
         val text: String,
-        val crlf: Boolean,
+        val original: String,
+        val version: String,
     ) : EditorFile
 
     data object TooBig : EditorFile
@@ -20,7 +27,7 @@ internal sealed interface EditorFile {
 }
 
 internal fun readEditorFile(file: File): EditorFile {
-    if (!file.exists()) return EditorFile.Text("", crlf = false)
+    if (!file.exists()) return EditorFile.Text("", original = "", version = sha256Hex(ByteArray(0)))
     if (file.length() > EDITOR_MAX_BYTES) return EditorFile.TooBig
     val bytes = file.readBytes()
     if (bytes.any { it == 0.toByte() }) return EditorFile.Binary
@@ -35,14 +42,39 @@ internal fun readEditorFile(file: File): EditorFile {
         } catch (e: CharacterCodingException) {
             return EditorFile.Binary
         }
-    val crlf = "\r\n" in text
-    return EditorFile.Text(if (crlf) text.replace("\r\n", "\n") else text, crlf)
+    if (text.count { it == '\n' } >= EDITOR_MAX_LINES) return EditorFile.TooBig
+    return EditorFile.Text(text.replace("\r\n", "\n"), original = text, version = sha256Hex(bytes))
 }
 
-internal fun encodeEditorText(
+internal fun fitsUnwrapped(text: String) = text.lineSequence().none { it.length > EDITOR_MAX_UNWRAPPED }
+
+internal fun withLineEndingsOf(
+    original: String,
     text: String,
-    crlf: Boolean,
-): ByteArray = (if (crlf) text.replace("\n", "\r\n") else text).toByteArray()
+): String {
+    if ("\r\n" !in original) return text
+    val before = original.split('\n')
+    val lines = text.split('\n')
+    val old = before.map { it.removeSuffix("\r") }
+    val shorter = minOf(old.size, lines.size)
+    val same = (0 until shorter).firstOrNull { old[it] != lines[it] } ?: shorter
+    val sameAtEnd = (0 until shorter - same).firstOrNull { old[old.lastIndex - it] != lines[lines.lastIndex - it] } ?: (shorter - same)
+    var crlf = before[0].endsWith('\r')
+    return buildString(text.length + lines.size) {
+        for ((i, line) in lines.withIndex()) {
+            append(line)
+            if (i == lines.lastIndex) break
+            val from =
+                when {
+                    i >= lines.size - sameAtEnd -> i - lines.size + old.size
+                    i < old.size - sameAtEnd -> i
+                    else -> null
+                }
+            if (from != null && from < before.lastIndex) crlf = before[from].endsWith('\r')
+            append(if (crlf) "\r\n" else "\n")
+        }
+    }
+}
 
 internal fun indentUnit(text: String): String {
     var narrowest = Int.MAX_VALUE
@@ -55,6 +87,8 @@ internal fun indentUnit(text: String): String {
 }
 
 internal val GIT_MESSAGES = setOf("COMMIT_EDITMSG", "TAG_EDITMSG", "MERGE_MSG", "SQUASH_MSG", "EDIT_DESCRIPTION")
+
+internal fun isTransient(path: String) = path.startsWith("/tmp/") || path.substringAfterLast('/') in GIT_MESSAGES
 
 internal fun isProse(name: String) = name in GIT_MESSAGES || extension(name) in setOf("md", "txt")
 
@@ -82,4 +116,23 @@ internal fun findMatch(
             s.indexOf(query, from, ignoreCase = true).takeIf { it >= 0 } ?: s.indexOf(query, ignoreCase = true)
         }
     return hit.takeIf { it >= 0 }
+}
+
+internal class EditorSave {
+    var busy = false
+        private set
+
+    suspend fun save(
+        current: () -> CharSequence,
+        write: suspend (String) -> Boolean,
+    ): Boolean {
+        if (busy) return false
+        busy = true
+        try {
+            val snapshot = current().toString()
+            return write(snapshot) && current().contentEquals(snapshot)
+        } finally {
+            busy = false
+        }
+    }
 }

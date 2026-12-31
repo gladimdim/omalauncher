@@ -164,12 +164,12 @@ local_theme_source() {
 }
 
 in_theme_catalog() {
-  local page=$PHONE/theme-catalog.html repo
-  if [[ ! -s $page ]] || (($(date +%s) - $(file_mtime "$page") > 86400)); then
-    curl -fsSL --max-time 20 --max-filesize 8388608 -o "$page.tmp" https://omarchy.org/themes/ 2>/dev/null && mv "$page.tmp" "$page" || rm -f "$page.tmp"
+  local list=$PHONE/theme-catalog.json repo
+  if [[ ! -s $list ]] || (($(date +%s) - $(file_mtime "$list") > 86400)); then
+    curl -fsSL --max-time 20 --max-filesize 8388608 -o "$list.tmp" https://cdn.themes.omarchy.org/v1/catalog.min.json 2>/dev/null && mv "$list.tmp" "$list" || rm -f "$list.tmp"
   fi
-  repo=$(sed -E 's|^https://github.com/||; s|/$||; s|\.git$||' <<<"$1" | tr 'A-Z' 'a-z')
-  grep -oiE 'href="https://github\.com/[^"]+"' "$page" 2>/dev/null | sed -E 's|^href="https://github.com/||I; s|"$||; s|/$||; s|\.git$||' | tr 'A-Z' 'a-z' | grep -xF -- "$repo" >/dev/null
+  repo=$(sed -E 's|/$||; s|\.git$||' <<<"$1" | tr 'A-Z' 'a-z')
+  jq -e --arg repo "$repo" 'any(.themes[]; .repo | ascii_downcase | sub("/$"; "") | sub("\\.git$"; "") == $repo)' "$list" >/dev/null 2>&1
 }
 
 # A theme this device doesn't have, from the GitHub repo $2. A phone installs it
@@ -564,7 +564,7 @@ phone_widget_sync() {
   local list n psha pmod psaved f lsha lmod lsaved pv lv names
   exec 8>"$PHONE/widgets.lock"
   flock 8
-  list=$(phone_run synced </dev/null) || return 0
+  list=$(phone_run synced </dev/null) || return 1
   # A name becomes a path here ($DIR/<name>, $STATE/<name>.json), so only a widget's file name is
   # taken, as the device itself takes them (ComputerLink.validName): never ../ or a path from it.
   list=$(jq -c '[.[] | select((.name | type) == "string" and (.name | length) <= 120 and (.name | test("\\A[A-Za-z0-9][A-Za-z0-9._-]*\\.owl\\z")))]' <<<"$list") || return 0
@@ -660,11 +660,12 @@ cmd_follow() {
 }
 
 follow_one() {
-  local seen= out code t src bg synctheme key wait=30
+  local seen= out code t src bg synctheme key missed= wait=30
   phone_use "$1"
-  (phone_widget_sync) || true
+  (phone_widget_sync) || missed=1
   while [[ -s $PHONES/$PH.json ]] && kill -0 "$2" 2>/dev/null; do
     code=0
+    [[ -z $missed ]] || ! (phone_widget_sync) || missed=
     # In a subshell: phone_run's die (the device gone from the network) ends only it.
     out=$(phone_run watch ${seen:+"$seen"} 2>/dev/null) || code=$?
     if ((code == 0)); then
@@ -682,6 +683,7 @@ follow_one() {
       wait=30
       continue
     fi
+    missed=1
     # 3: sync turned off there, or disconnected.
     if ((code == 3)); then
       sleep 300

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tiling_setup_title">настройване на плочки</string>
+    <string name="tiling_setup_intro">работният плот отваря приложения като прозорци чрез малък помощник с права за отстраняване на грешки. настройва се веднъж за минута.</string>
+    <string name="tiling_setup_unsupported">работният плот с плочки изисква android 13 или по-нова версия</string>
+    <string name="tiling_setup_allow">разрешаване</string>
+    <string name="tiling_setup_try_again">нов опит</string>
+    <string name="tiling_setup_about_phone">за телефона</string>
+    <string name="tiling_setup_open_developer">опции за програмисти</string>
+    <string name="tiling_setup_open_accessibility">достъпност</string>
+    <string name="tiling_setup_notifications">разрешаване на известия</string>
+    <string name="tiling_setup_notifications_text">кодът за сдвояване се въвежда в известие: android го скрива веднага щом настройките се затворят</string>
+    <string name="tiling_setup_local_network">разрешаване на локалната мрежа</string>
+    <string name="tiling_setup_local_network_text">без това android 17 скрива порта за отстраняване на грешки на телефона</string>
+    <string name="tiling_setup_developer">опции за програмисти</string>
+    <string name="tiling_setup_developer_text">в «За телефона» докоснете «Номер на версията» седем пъти (samsung: под «Информация за софтуера» · xiaomi: докоснете «OS версия»)</string>
+    <string name="tiling_setup_debugging">безжично отстраняване на грешки</string>
+    <string name="tiling_setup_debugging_text">свържете се с wi-fi. след това в «Опции за програмисти» включете «Безжично отстраняване на грешки» и го разрешете в тази мрежа</string>
+    <string name="tiling_setup_debugging_again_text">безжичното отстраняване на грешки е изключено: включете го в «Опции за програмисти»</string>
+    <string name="tiling_setup_pair">сдвояване</string>
+    <string name="tiling_setup_pair_text">1. в «Опции за програмисти» докоснете текста «Безжично отстраняване на грешки» (не превключвателя)
+2. докоснете «Сдвояване на устройство с код» и запомнете шестте цифри
+3. известие ще ги поиска: отворете го и ги въведете, без да напускате настройките</string>
+    <string name="tiling_setup_pair_waiting">изчакване на прозореца за сдвояване…</string>
+    <string name="tiling_setup_pair_found">прозорецът е намерен · въведете кода в известието</string>
+    <string name="tiling_setup_pairing">сдвояване…</string>
+    <string name="tiling_setup_pair_wrong">кодът не беше приет · докоснете отново «Сдвояване на устройство с код»</string>
+    <string name="tiling_setup_pair_again">телефонът вече не приема ключа · сдвоете отново</string>
+    <string name="tiling_setup_pair_failed">сдвояването не успя · опитайте отново</string>
+    <string name="tiling_setup_helper">помощник за прозорци</string>
+    <string name="tiling_setup_helper_starting">стартиране…</string>
+    <string name="tiling_setup_helper_silent">помощникът стартира, но не отговори</string>
+    <string name="tiling_setup_helper_failed">помощникът не можа да се стартира</string>
+    <string name="tiling_setup_keys">клавишни комбинации</string>
+    <string name="tiling_setup_keys_starting">включване…</string>
+    <string name="tiling_setup_keys_manual">android не ги включи. в Достъпност → Изтеглени приложения включете Tiling desktop shortcuts (ако е неактивно: Информация за приложението → ⋮ → Разрешаване на ограничените настройки)</string>
+    <string name="tiling_setup_done">всичко е готово · свържете клавиатура и плотът ще се стартира</string>
+    <string name="tiling_setup_done_keyboard">всичко е готово · плотът е готов</string>
+    <string name="tiling_setup_done_restart">USB отстраняването на грешки също е включено, за да не спира помощникът при прекъсване на wi-fi. след рестарт стартерът включва безжичното отстраняване за момент, за да го стартира отново.</string>
+    <string name="tiling_setup_done_restart_by_hand">след рестарт включете веднъж «Безжично отстраняване на грешки» и помощникът ще тръгне</string>
+    <string name="tiling_setup_channel">настройка на плочки</string>
+    <string name="tiling_setup_channel_progress">напредък на настройката</string>
+    <string name="tiling_setup_note_wait">настройване на плочки</string>
+    <string name="tiling_setup_note_wait_text">в «Безжично отстраняване на грешки» докоснете «Сдвояване с код»</string>
+    <string name="tiling_setup_note_code">въведете кода за сдвояване</string>
+    <string name="tiling_setup_note_code_text">шестте цифри, показани от android</string>
+    <string name="tiling_setup_note_code_action">въведете код</string>
+    <string name="tiling_setup_note_code_label">код за сдвояване</string>
+    <string name="tiling_setup_note_pairing">сдвояване…</string>
+    <string name="tiling_setup_note_starting">стартиране на помощника…</string>
+    <string name="tiling_setup_note_wrong">кодът не беше приет</string>
+    <string name="tiling_setup_note_wrong_text">докоснете отново «Сдвояване с код» за нов код</string>
+    <string name="tiling_setup_note_ready">плочките са готови</string>
+    <string name="tiling_setup_note_ready_text">свържете клавиатура и плотът ще се стартира</string>
+    <string name="tiling_setup_note_unfinished">сдвоено, но помощникът не тръгна</string>
+    <string name="tiling_setup_note_unfinished_text">докоснете за завършване</string>
+    <string name="tiling_setup_note_stop">спиране</string>
+</resources>

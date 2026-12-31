@@ -28,8 +28,10 @@ import dev.gladimdim.tiling.TilingHarness
 import dev.gladimdim.tiling.TilingHost
 import dev.omalauncher.InstantActivity
 import dev.omalauncher.storage.LauncherData
+import dev.omalauncher.theme.LauncherStyle
+import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.home.LauncherState
-import dev.omalauncher.ui.settings.SettingsPage
+import dev.omalauncher.SettingsPage
 import dev.omalauncher.Runtime
 import dev.omalauncher.widgets.runtime.MediaListener
 import java.io.File

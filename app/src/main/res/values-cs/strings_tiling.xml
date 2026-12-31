@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tiling_setup_title">nastavit dlaždice</string>
+    <string name="tiling_setup_intro">dlaždicová plocha otevírá aplikace jako okna pomocí malého pomocníka s právy ladění. nastavení proběhne jednou a zabere minutu.</string>
+    <string name="tiling_setup_unsupported">dlaždicová plocha vyžaduje android 13 nebo novější</string>
+    <string name="tiling_setup_allow">povolit</string>
+    <string name="tiling_setup_try_again">zkusit znovu</string>
+    <string name="tiling_setup_about_phone">o telefonu</string>
+    <string name="tiling_setup_open_developer">možnosti pro vývojáře</string>
+    <string name="tiling_setup_open_accessibility">usnadnění</string>
+    <string name="tiling_setup_notifications">povolit oznámení</string>
+    <string name="tiling_setup_notifications_text">párovací kód se zadává do oznámení: android ho skryje po opuštění nastavení</string>
+    <string name="tiling_setup_local_network">povolit místní síť</string>
+    <string name="tiling_setup_local_network_text">bez toho android 17 skryje ladicí port tohoto telefonu</string>
+    <string name="tiling_setup_developer">možnosti pro vývojáře</string>
+    <string name="tiling_setup_developer_text">v «O telefonu» klepněte sedmkrát na «Číslo sestavení» (samsung: pod «Informace o softwaru» · xiaomi: «Verze OS»)</string>
+    <string name="tiling_setup_debugging">bezdrátové ladění</string>
+    <string name="tiling_setup_debugging_text">připojte se k wi-fi. poté v «Možnostech pro vývojáře» zapněte bezdrátové ladění</string>
+    <string name="tiling_setup_debugging_again_text">bezdrátové ladění je vypnuté: zapněte ho v «Možnostech pro vývojáře»</string>
+    <string name="tiling_setup_pair">spárovat</string>
+    <string name="tiling_setup_pair_text">1. v «Možnostech pro vývojáře» klepněte na text «Bezdrátové ladění» (ne na přepínač)
+2. klepněte na «Spárovat zařízení pomocí kódu» a zapamatujte si šest číslic
+3. zadejte je do oznámení a zůstávejte v nastavení androidu</string>
+    <string name="tiling_setup_pair_waiting">čekání na dialog párování…</string>
+    <string name="tiling_setup_pair_found">dialog nalezen · zadejte kód do oznámení</string>
+    <string name="tiling_setup_pairing">párování…</string>
+    <string name="tiling_setup_pair_wrong">kód nebyl přijat · klepněte znovu na párování s kódem</string>
+    <string name="tiling_setup_pair_again">telefon již nepřijímá klíč · spárujte znovu</string>
+    <string name="tiling_setup_pair_failed">párování se nezdařilo · zkuste to znovu</string>
+    <string name="tiling_setup_helper">pomocník oken</string>
+    <string name="tiling_setup_helper_starting">spouštění…</string>
+    <string name="tiling_setup_helper_silent">pomocník se spustil, ale neodpověděl</string>
+    <string name="tiling_setup_helper_failed">pomocníka se nepodařilo spustit</string>
+    <string name="tiling_setup_keys">klávesové zkratky</string>
+    <string name="tiling_setup_keys_starting">zapínání…</string>
+    <string name="tiling_setup_keys_manual">android je nezapnul. v Usnadnění → Stažené aplikace zapněte Tiling desktop shortcuts (pokud je šedé: Informace o aplikaci → ⋮ → Povolit omezená nastavení)</string>
+    <string name="tiling_setup_done">vše připraveno · připojte klávesnici a plocha se spustí</string>
+    <string name="tiling_setup_done_keyboard">vše připraveno · plocha je připravena</string>
+    <string name="tiling_setup_done_restart">USB ladění je také zapnuté, aby pomocník běžel i při výpadku wi-fi. po restartu spouštěč na chvíli zapne bezdrátové ladění.</string>
+    <string name="tiling_setup_done_restart_by_hand">po restartu telefonu zapněte jednou bezdrátové ladění</string>
+    <string name="tiling_setup_channel">nastavení dlaždic</string>
+    <string name="tiling_setup_channel_progress">průběh nastavení</string>
+    <string name="tiling_setup_note_wait">nastavení dlaždic</string>
+    <string name="tiling_setup_note_wait_text">v «Bezdrátovém ladění» klepněte na «Spárovat s kódem»</string>
+    <string name="tiling_setup_note_code">zadejte párovací kód</string>
+    <string name="tiling_setup_note_code_text">šest číslic zobrazených androidem</string>
+    <string name="tiling_setup_note_code_action">zadat kód</string>
+    <string name="tiling_setup_note_code_label">párovací kód</string>
+    <string name="tiling_setup_note_pairing">párování…</string>
+    <string name="tiling_setup_note_starting">spouštění pomocníka…</string>
+    <string name="tiling_setup_note_wrong">kód nebyl přijat</string>
+    <string name="tiling_setup_note_wrong_text">klepněte znovu na párování s kódem</string>
+    <string name="tiling_setup_note_ready">dlaždice jsou připraveny</string>
+    <string name="tiling_setup_note_ready_text">připojte klávesnici a plocha se spustí</string>
+    <string name="tiling_setup_note_unfinished">spárováno, ale pomocník se nespustil</string>
+    <string name="tiling_setup_note_unfinished_text">klepněte pro dokončení nastavení</string>
+    <string name="tiling_setup_note_stop">zastavit</string>
+</resources>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The store of widgets (full-screen ones too) and apps (ui/StoreScreen.kt), sharing a widget (ui/ShareWidgetScreen.kt), a widget shared
      with you (ui/SharedWidgetScreen.kt), adding an app's shortcut (ui/PinShortcutDialog.kt) and the community themes
-     (ui/ThemeCatalogScreen.kt). -->
+     (ui/store/StoreThemes.kt). -->
 <resources>
     <!-- The store's two titles, the widgets' and the apps'; a button in the header switches between them. -->
     <string name="store_widgets_title">widget store</string>
@@ -217,13 +217,13 @@
     <string name="store_cancel">cancel</string>
     <string name="store_add">add</string>
 
-    <!-- The community themes listed on omarchy.org/themes. -->
+    <!-- The community themes listed on themes.omarchy.org. -->
     <string name="store_theme_title">community themes</string>
     <plurals name="store_theme_search">
         <item quantity="one">search %1$d theme</item>
         <item quantity="other">search %1$d themes</item>
     </plurals>
-    <string name="store_theme_header">made by the community, listed on omarchy.org/themes · installed from GitHub</string>
+    <string name="store_theme_header">made by the community, listed on themes.omarchy.org · installed from GitHub</string>
     <!-- The sort chips; dates and stars come from GitHub. -->
     <string name="store_theme_sort">sort</string>
     <string name="store_theme_sort_listed">listed</string>
@@ -249,7 +249,7 @@
     <!-- %1$s is the theme's name, %2$d how many megabytes have downloaded. -->
     <string name="store_theme_installing">installing %1$s… %2$d MB</string>
     <!-- %1$s is why, an error message from the system. -->
-    <string name="store_theme_catalog_failed">couldn\'t load omarchy.org/themes: %1$s</string>
+    <string name="store_theme_catalog_failed">couldn\'t load themes.omarchy.org: %1$s</string>
     <string name="store_theme_page_changed">the page changed and can\'t be read</string>
     <!-- %1$s is what the user gave as the theme's repo. -->
     <string name="store_theme_not_github">not a GitHub repo: %1$s</string>
@@ -263,4 +263,44 @@
     <string name="store_panel_not_now">not now</string>
     <string name="store_panel_on">✓ opens with %1$s</string>
     <string name="store_panel_pick">pick a gesture</string>
+    <string name="store_kind_wallpapers">animated wallpapers</string>
+    <string name="store_kind_wallpaper">animated wallpaper</string>
+    <string name="store_pick_wallpaper">pick an animated wallpaper to see what it reads</string>
+    <string name="store_wallpapers_title">wallpaper store</string>
+    <!-- A short button at the top of the store that opens its animated wallpapers, next to apps and panels. -->
+    <string name="store_chip_wallpapers">wallpapers</string>
+    <!-- %1$s is a wallpaper\'s name; below it are the buttons home screen and lock screen. -->
+    <string name="store_wallpaper_place_title">show %1$s on</string>
+    <string name="store_wallpaper_both">home + lock screen</string>
+    <!-- %1$s is where the wallpaper shows: home screen, lock screen, or both with a comma. -->
+    <string name="store_wallpaper_on">✓ shows on: %1$s</string>
+    <!-- Opens the choice between the home screen and the lock screen. -->
+    <string name="store_wallpaper_pick">pick a screen</string>
+    <string name="store_added_wallpaper">✓ in wallpaper settings</string>
+    <string name="store_goes_with">goes with</string>
+    <string name="store_install_both">install both</string>
+    <string name="store_install_all">install all %1$d</string>
+    <string name="store_panel_will_open">opens with %1$s</string>
+    <!-- On an animated wallpaper\'s store page, only on phones with Android 12 or older. A shader is a small program that draws on the graphics chip. -->
+    <string name="store_wallpaper_needs_android_13">may show as one plain color here: wallpapers drawn with a shader need Android 13</string>
+    <!-- A short button at the top of the store that opens the community themes, next to widgets, apps, panels and wallpapers. -->
+    <string name="store_chip_themes">themes</string>
+    <!-- This and the next four are why a shared widget link failed: %1$s of store_shared_not_widget. -->
+    <string name="store_shared_not_link">not a widget link</string>
+    <string name="store_shared_damaged">the link is damaged</string>
+    <!-- The end of the link is missing. -->
+    <string name="store_shared_cut_short">the link is cut short</string>
+    <string name="store_shared_too_big">the widget is over %1$d KB</string>
+    <string name="store_shared_not_text">the widget isn\'t text</string>
+    <!-- %1$s is the site that holds shared widgets (dpaste.com), %2$d its HTTP error code. Also %1$s of store_shared_not_widget and store_upload_failed, like the next three. -->
+    <string name="store_share_host_status">%1$s said %2$d</string>
+    <string name="store_share_host_unexpected">%1$s sent something unexpected</string>
+    <string name="store_share_host_unreachable">can\'t reach %1$s</string>
+    <!-- The shared widget is not on that site anymore. -->
+    <string name="store_share_host_gone">it expired or was deleted from %1$s</string>
+    <!-- After opening a link to a store entry or an author that the store doesn\'t have (anymore); %1$s is its id, like \"ann/clock\", or the author\'s name. -->
+    <string name="store_not_in_store">%1$s isn\'t in the store</string>
+    <!-- Button at the bottom of a store entry; opens the code of its .owl file below it. -->
+    <string name="store_show_source">show source code</string>
+    <string name="store_hide_source">hide source code</string>
 </resources>

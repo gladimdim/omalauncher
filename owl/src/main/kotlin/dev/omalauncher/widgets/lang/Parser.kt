@@ -48,7 +48,7 @@ class Parser private constructor(
     }
 
     private fun widget(): WidgetAst {
-        val kind = OwlKind.entries.firstOrNull { t.isId(it.word) } ?: fail("an owl file starts with: widget \"name\" {, face \"name\" {, app \"name\" {, panel \"name\" {, keybar \"name\" { or strip \"name\" {")
+        val kind = OwlKind.entries.firstOrNull { t.isId(it.word) } ?: fail("an owl file starts with: widget \"name\" {, face \"name\" {, app \"name\" {, panel \"name\" {, keybar \"name\" {, strip \"name\" { or wallpaper \"name\" {")
         next()
         val name = if (t.type == T.Str) literalString(next()) else null
         punct("{")
@@ -388,7 +388,9 @@ class Parser private constructor(
                     t.isP(".") -> {
                         next()
                         val nameTok = t
-                        val name = if (t.type == T.Num) next().text else ident("field name")
+                        val path = if (t.type == T.Num) next().text.split('.') else listOf(ident("field name"))
+                        val name = path.last()
+                        for (index in path.dropLast(1)) e = Expr.Member(e, index, nameTok.pos)
                         if (t.isP("(") && !t.nl) {
                             val (args, named) = args()
                             Expr.Call(name, listOf(e) + args, named, nameTok.pos)

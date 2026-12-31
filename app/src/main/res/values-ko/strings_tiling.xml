@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tiling_setup_title">타일링 설정</string>
+    <string name="tiling_setup_intro">타일링 데스크톱은 디버깅 권한으로 실행되는 작은 도우미를 통해 앱을 창으로 엽니다. 설정은 한 번만 하면 됩니다.</string>
+    <string name="tiling_setup_unsupported">타일링 데스크톱에는 android 13 이상이 필요합니다</string>
+    <string name="tiling_setup_allow">허용</string>
+    <string name="tiling_setup_try_again">다시 시도</string>
+    <string name="tiling_setup_about_phone">휴대전화 정보</string>
+    <string name="tiling_setup_open_developer">개발자 옵션</string>
+    <string name="tiling_setup_open_accessibility">접근성</string>
+    <string name="tiling_setup_notifications">알림 허용</string>
+    <string name="tiling_setup_notifications_text">페어링 코드는 알림에 입력합니다. android 설정을 벗어나면 코드가 취소됩니다</string>
+    <string name="tiling_setup_local_network">로컬 네트워크 허용</string>
+    <string name="tiling_setup_local_network_text">허용하지 않으면 android 17이 이 기기의 디버깅 포트를 숨깁니다</string>
+    <string name="tiling_setup_developer">개발자 옵션</string>
+    <string name="tiling_setup_developer_text">휴대전화 정보에서 빌드 번호를 일곱 번 탭하세요 (samsung: 소프트웨어 정보 · xiaomi: OS 버전)</string>
+    <string name="tiling_setup_debugging">무선 디버깅</string>
+    <string name="tiling_setup_debugging_text">wi-fi에 연결한 뒤 개발자 옵션에서 무선 디버깅을 켜세요</string>
+    <string name="tiling_setup_debugging_again_text">무선 디버깅이 꺼져 있습니다. 개발자 옵션에서 켜세요</string>
+    <string name="tiling_setup_pair">페어링</string>
+    <string name="tiling_setup_pair_text">1. 개발자 옵션에서 무선 디버깅 글자를 탭하세요 (스위치 아님)
+2. 페어링 코드로 기기 페어링을 탭하고 6자리를 확인하세요
+3. 설정을 나가지 말고 알림에 입력하세요</string>
+    <string name="tiling_setup_pair_waiting">페어링 대화상자를 기다리는 중…</string>
+    <string name="tiling_setup_pair_found">대화상자를 찾았습니다 · 알림에 코드를 입력하세요</string>
+    <string name="tiling_setup_pairing">페어링 중…</string>
+    <string name="tiling_setup_pair_wrong">코드가 거부되었습니다 · 새 코드를 다시 받으세요</string>
+    <string name="tiling_setup_pair_again">기기가 더 이상 키를 받지 않습니다 · 다시 페어링하세요</string>
+    <string name="tiling_setup_pair_failed">페어링에 실패했습니다 · 다시 시도하세요</string>
+    <string name="tiling_setup_helper">창 도우미</string>
+    <string name="tiling_setup_helper_starting">시작 중…</string>
+    <string name="tiling_setup_helper_silent">도우미가 시작되었지만 응답하지 않았습니다</string>
+    <string name="tiling_setup_helper_failed">도우미를 시작할 수 없습니다</string>
+    <string name="tiling_setup_keys">키보드 단축키</string>
+    <string name="tiling_setup_keys_starting">켜는 중…</string>
+    <string name="tiling_setup_keys_manual">android가 켜지 않았습니다. 접근성 → 다운로드한 앱에서 Tiling desktop shortcuts를 켜세요 (회색인 경우: 앱 정보 → ⋮ → 제한된 설정 허용)</string>
+    <string name="tiling_setup_done">모두 준비됨 · 하드웨어 키보드를 연결하면 시작됩니다</string>
+    <string name="tiling_setup_done_keyboard">모두 준비됨 · 데스크톱 준비 완료</string>
+    <string name="tiling_setup_done_restart">USB 디버깅도 켜져 있습니다. 재부팅 후 런처가 잠시 무선 디버깅을 켜서 도우미를 다시 시작합니다.</string>
+    <string name="tiling_setup_done_restart_by_hand">재부팅 후 무선 디버깅을 한 번 켜면 도우미가 다시 시작됩니다</string>
+    <string name="tiling_setup_channel">타일링 설정</string>
+    <string name="tiling_setup_channel_progress">타일링 설정 진행</string>
+    <string name="tiling_setup_note_wait">타일링 설정 중</string>
+    <string name="tiling_setup_note_wait_text">무선 디버깅에서 페어링 코드로 기기 페어링을 탭하세요</string>
+    <string name="tiling_setup_note_code">페어링 코드 입력</string>
+    <string name="tiling_setup_note_code_text">android에 표시된 6자리 숫자</string>
+    <string name="tiling_setup_note_code_action">코드 입력</string>
+    <string name="tiling_setup_note_code_label">페어링 코드</string>
+    <string name="tiling_setup_note_pairing">페어링 중…</string>
+    <string name="tiling_setup_note_starting">창 도우미 시작 중…</string>
+    <string name="tiling_setup_note_wrong">코드가 거부되었습니다</string>
+    <string name="tiling_setup_note_wrong_text">새 코드를 받으려면 다시 탭하세요</string>
+    <string name="tiling_setup_note_ready">타일링 준비됨</string>
+    <string name="tiling_setup_note_ready_text">하드웨어 키보드를 연결하면 시작됩니다</string>
+    <string name="tiling_setup_note_unfinished">페어링되었지만 도우미가 시작되지 않음</string>
+    <string name="tiling_setup_note_unfinished_text">탭하여 설정 완료</string>
+    <string name="tiling_setup_note_stop">중지</string>
+</resources>

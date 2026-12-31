@@ -35,6 +35,7 @@ import dev.gladimdim.tiling.adb.LocalAdbHelper.Step
 import dev.omalauncher.net.LocalNetwork
 import dev.omalauncher.R
 import dev.omalauncher.TilingSetupService
+import dev.omalauncher.theme.Palette
 import kotlinx.coroutines.delay
 
 // Fork: the tiling desktop's setup.
