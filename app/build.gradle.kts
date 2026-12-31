@@ -221,8 +221,8 @@ dependencies {
 androidComponents {
     onVariants { variant ->
         variant.outputs.forEach {
-            it.versionName.set("1.16.0")
-            it.versionCode.set(122)
+            it.versionName.set("1.17.0")
+            it.versionCode.set(123)
         }
     }
 }

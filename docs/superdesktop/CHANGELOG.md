@@ -1,5 +1,16 @@
 # SD Launcher changelog
 
+## 1.17.0 (123)
+
+Updated the launcher base from Omalauncher 1.18.0 to 2.4.0+ while preserving all SD Launcher features.
+
+- Built-in `omaterminal` (`libghostty-vt 1.1.0`) with launch animations, touchpad two-finger scroll, and hardware keyboard numpad/Caps Lock fixes.
+- Animated wallpapers for home and lock screen, page-turn curl, full-screen wrapped panels, pixel launcher icons, and panel custom prompt bars.
+- Settings › Backup export/import (home, widgets, style, settings, encrypted keys, Linux apps list).
+- Phone assistant mode, `omalauncher screen` accessibility control and `/sdcard` all-files access (FOSS build), gesture actions for notifications/quick settings/apps, and Arch Linux ARM OpenPGP signature verification (`proot 5.1.107.106`, Mesa `26.2.8`).
+- 18 additional languages (33 total) with full SD Launcher & tiling translations.
+- All SUPER DESKTOP pages, pinned terminals, usage widgets, Hyprland-style tiling desktop (with Wireless ADB setup & bar mascot), and 32-bit ARM (`armeabi-v7a`) launcher support preserved.
+
 ## 1.16.0 (122)
 
 Updated the launcher base from Omalauncher 1.6.0 to 1.18.0.
